@@ -1,8 +1,8 @@
 # Releasing
 
-The app, the CLI, the browser extension and `nostr_passwords` share one version, and the tag `v<version>` marks a release, for example `v0.1.0`. Versions below 1.0.0 are pre-releases.
+The app, the CLI and the browser extension share one version, and the tag `v<version>` marks a release, for example `v0.1.0`. Versions below 1.0.0 are pre-releases. `nostr_passwords` has a version of its own: see [below](#nostr_passwords).
 
-1. Set the version in `apps/app/pubspec.yaml`, `apps/cli/pubspec.yaml`, `apps/cli/lib/src/version.dart`, `apps/extension/package.json` and `packages/nostr_passwords/pubspec.yaml`, and the `nostr_passwords` constraint of `apps/app`, `apps/cli` and `apps/extension/core`: below 1.0.0, `^0.1.0` refuses 0.2.0. In the app, also raise the build number after the `+`: the stores refuse a build number they already have.
+1. Set the version in `apps/app/pubspec.yaml`, `apps/cli/pubspec.yaml`, `apps/cli/lib/src/version.dart` and `apps/extension/package.json`. In the app, also raise the build number after the `+`: the stores refuse a build number they already have.
 2. Add the changes of the version to each `CHANGELOG.md`, and a short plain ASCII version of the app's to `apps/app/fastlane/metadata/android/en-US/changelogs/<build number>.txt`, 500 bytes at most. IzzyOnDroid reads it at the tag.
 3. Commit as `chore: release <version>`, then tag that commit and push the tag:
 
@@ -39,3 +39,19 @@ The release holds three zips of the extension: `submarine-extension-<version>-ch
 - Firefox Add-ons: upload the Firefox zip in the [developer hub](https://addons.mozilla.org/developers/), then the sources zip once it asks whether the code is generated or minified. [SOURCE_CODE_REVIEW.md](SOURCE_CODE_REVIEW.md) tells the reviewers how to rebuild the extension from it.
 
 Every workflow pins the same Flutter version, the one SOURCE_CODE_REVIEW.md gives, for the reviewers' build of the extension to come out identical: change them all together.
+
+## nostr_passwords
+
+The package has a version of its own, set by the changes of its API, and goes to [pub.dev](https://pub.dev/packages/nostr_passwords) by hand. The tag `nostr_passwords-v<version>` marks a release.
+
+1. Set the version in `packages/nostr_passwords/pubspec.yaml`. When it leaves the range of the `nostr_passwords` constraint of `apps/app`, `apps/cli` and `apps/extension/core`, raise that constraint too: below 1.0.0, `^0.2.0` refuses 0.3.0.
+2. Add the changes of the version to `packages/nostr_passwords/CHANGELOG.md`.
+3. Commit as `chore(nostr_passwords): release <version>`, then tag that commit, push the tag and publish from it, with nothing uncommitted:
+
+```sh
+git tag -a nostr_passwords-v0.2.3 -m "nostr_passwords 0.2.3"
+git push origin nostr_passwords-v0.2.3
+cd packages/nostr_passwords
+dart pub publish --dry-run
+dart pub publish
+```

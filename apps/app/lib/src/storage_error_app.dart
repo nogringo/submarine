@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'context.dart';
 import 'theme/theme.dart';
 import 'widgets/selectable_area.dart';
-import 'widgets/sonar.dart';
+import 'widgets/sonar_page.dart';
 
 /// Shown instead of the app when the secure storage of the device could not
 /// be read at launch.
@@ -63,70 +63,41 @@ class _StorageErrorScreenState extends State<StorageErrorScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final palette = context.palette;
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 360),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Center(child: Sonar(size: 180)),
-                  const SizedBox(height: 32),
-                  Text(
-                    'SUBMARINE',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: wordmarkFont,
-                      fontSize: 40,
-                      letterSpacing: 3,
-                      color: palette.text,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.storageReadFailed,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 16, color: palette.danger),
-                  ),
-                  const SizedBox(height: 16),
-                  // TODO: on Linux, say the app needs a keyring service, such
-                  // as GNOME Keyring or KWallet, the usual cause there.
-                  Text(
-                    l10n.storageReadFailedBody,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: palette.muted),
-                  ),
-                  const SizedBox(height: 40),
-                  FilledButton.icon(
-                    autofocus: true,
-                    onPressed: _retrying ? null : _retry,
-                    icon: const Icon(Icons.refresh_rounded),
-                    label: Text(l10n.tryAgain),
-                  ),
-                  const SizedBox(height: 24),
-                  SelectableArea(
-                    child: Text(
-                      switch (widget.error) {
-                        PlatformException(:final message, :final code) =>
-                          message ?? code,
-                        final error => '$error',
-                      },
-                      textAlign: TextAlign.center,
-                      style: monoStyle.copyWith(
-                        fontSize: 12,
-                        color: palette.muted,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+    return SonarPage(
+      sonarSize: 180,
+      children: [
+        Text(
+          l10n.storageReadFailed,
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 16, color: palette.danger),
+        ),
+        const SizedBox(height: 16),
+        // TODO: on Linux, say the app needs a keyring service, such
+        // as GNOME Keyring or KWallet, the usual cause there.
+        Text(
+          l10n.storageReadFailedBody,
+          textAlign: TextAlign.center,
+          style: TextStyle(color: palette.muted),
+        ),
+        const SizedBox(height: 40),
+        FilledButton.icon(
+          autofocus: true,
+          onPressed: _retrying ? null : _retry,
+          icon: const Icon(Icons.refresh_rounded),
+          label: Text(l10n.tryAgain),
+        ),
+        const SizedBox(height: 24),
+        SelectableArea(
+          child: Text(
+            switch (widget.error) {
+              PlatformException(:final message, :final code) => message ?? code,
+              final error => '$error',
+            },
+            textAlign: TextAlign.center,
+            style: monoStyle.copyWith(fontSize: 12, color: palette.muted),
           ),
         ),
-      ),
+      ],
     );
   }
 }

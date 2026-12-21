@@ -4,10 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../command_shortcut.dart';
 import '../context.dart';
-import '../theme/theme.dart';
 import '../vaults/vault_storage.dart';
 import '../widgets/password_field.dart';
-import '../widgets/sonar.dart';
+import '../widgets/sonar_page.dart';
 import '../widgets/spoken_status.dart';
 import 'app_lock.dart';
 
@@ -173,91 +172,65 @@ class _LockScreenState extends State<LockScreen> {
     final palette = context.palette;
     final lock = widget.lock;
     final error = _error;
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 360),
-              child: ListenableBuilder(
-                listenable: lock,
-                builder: (context, _) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Center(child: Sonar(size: 180)),
-                    const SizedBox(height: 32),
-                    Text(
-                      'SUBMARINE',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontFamily: wordmarkFont,
-                        fontSize: 40,
-                        letterSpacing: 3,
-                        color: palette.text,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      l10n.vaultsLocked,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 16, color: palette.muted),
-                    ),
-                    const SizedBox(height: 40),
-                    if (lock.hasPassword) ...[
-                      PasswordField(
-                        controller: _password,
-                        label: l10n.lockPassword,
-                        hidden: _hidden,
-                        onToggleHidden: () =>
-                            setState(() => _hidden = !_hidden),
-                        autofocus: !lock.biometrics,
-                        onSubmitted: (_) => _unlockWithPassword(),
-                      ),
-                      const SizedBox(height: 16),
-                      FilledButton.icon(
-                        onPressed: lock.checking ? null : _unlockWithPassword,
-                        icon: const Icon(Icons.lock_open_rounded),
-                        label: Text(l10n.unlock),
-                      ),
-                      if (lock.biometrics) ...[
-                        const SizedBox(height: 8),
-                        OutlinedButton.icon(
-                          autofocus: true,
-                          onPressed: lock.checking ? null : _unlockWithDevice,
-                          icon: const Icon(Icons.fingerprint_rounded),
-                          label: Text(l10n.unlockWithBiometrics),
-                        ),
-                      ],
-                      const SizedBox(height: 8),
-                      TextButton(
-                        onPressed: lock.checking ? null : _forget,
-                        child: Text(l10n.forgotLockPassword),
-                      ),
-                    ] else
-                      FilledButton.icon(
-                        autofocus: true,
-                        onPressed: lock.checking ? null : _unlockWithDevice,
-                        icon: const Icon(Icons.lock_open_rounded),
-                        label: Text(l10n.unlock),
-                      ),
-                    if (error != null) ...[
-                      const SizedBox(height: 16),
-                      SpokenStatus(
-                        message: error,
-                        child: Text(
-                          error,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: palette.danger),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
+    return ListenableBuilder(
+      listenable: lock,
+      builder: (context, _) => SonarPage(
+        sonarSize: 180,
+        children: [
+          Text(
+            l10n.vaultsLocked,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 16, color: palette.muted),
+          ),
+          const SizedBox(height: 40),
+          if (lock.hasPassword) ...[
+            PasswordField(
+              controller: _password,
+              label: l10n.lockPassword,
+              hidden: _hidden,
+              onToggleHidden: () => setState(() => _hidden = !_hidden),
+              autofocus: !lock.biometrics,
+              onSubmitted: (_) => _unlockWithPassword(),
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: lock.checking ? null : _unlockWithPassword,
+              icon: const Icon(Icons.lock_open_rounded),
+              label: Text(l10n.unlock),
+            ),
+            if (lock.biometrics) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                autofocus: true,
+                onPressed: lock.checking ? null : _unlockWithDevice,
+                icon: const Icon(Icons.fingerprint_rounded),
+                label: Text(l10n.unlockWithBiometrics),
+              ),
+            ],
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: lock.checking ? null : _forget,
+              child: Text(l10n.forgotLockPassword),
+            ),
+          ] else
+            FilledButton.icon(
+              autofocus: true,
+              onPressed: lock.checking ? null : _unlockWithDevice,
+              icon: const Icon(Icons.lock_open_rounded),
+              label: Text(l10n.unlock),
+            ),
+          if (error != null) ...[
+            const SizedBox(height: 16),
+            SpokenStatus(
+              message: error,
+              child: Text(
+                error,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: palette.danger),
               ),
             ),
-          ),
-        ),
+          ],
+        ],
       ),
     );
   }

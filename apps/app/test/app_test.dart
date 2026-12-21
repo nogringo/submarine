@@ -32,6 +32,7 @@ import 'package:submarine/src/vaults/vault_storage.dart';
 import 'package:submarine/src/vaults/vaults.dart';
 import 'package:submarine/src/widgets/copy_button.dart';
 import 'package:submarine/src/widgets/settings_tile.dart';
+import 'package:submarine/src/widgets/sonar.dart';
 import 'package:sync_engine_shim_for_ndk/sync_engine_shim_for_ndk.dart';
 
 void main() {
@@ -5476,6 +5477,27 @@ void main() {
       await close(tester);
     },
   );
+
+  testWidgets('shrinks the welcome sonar before the page scrolls', (
+    tester,
+  ) async {
+    await open(tester);
+    double sonar() => tester.getSize(find.byType(Sonar)).height;
+    double overflow() => tester
+        .state<ScrollableState>(find.byType(Scrollable))
+        .position
+        .maxScrollExtent;
+
+    await startIn(tester, ThemeMode.light, const Size(800, 1000));
+    expect(sonar(), 220);
+    expect(overflow(), 0);
+    expect(tester.getSize(find.byType(SingleChildScrollView)).width, 800);
+
+    await startIn(tester, ThemeMode.light, const Size(800, 300));
+    expect(sonar(), 120);
+    expect(overflow(), greaterThan(0));
+    await close(tester);
+  });
 
   testWidgets(
     'keeps the lock screen accessible, in both themes and large text',

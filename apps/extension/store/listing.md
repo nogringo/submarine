@@ -31,6 +31,18 @@ Free and open source. No ads, no tracking.
 No independent firm has audited Submarine's security yet. Until one does, keep your most important passwords in a proven password manager.
 ```
 
+### What's new, Chrome only
+
+The Chrome Web Store has no field for release notes: these end its description, replaced at each version. Firefox Add-ons has a field for them.
+
+```text
+New in 0.3.0, security fixes:
+
+- Opening a large email no longer lets its sender know when you read it, nor your IP address.
+- A login saved for a secure address (https://) is no longer suggested or filled on the insecure version of the site (http://).
+- A login saved for a mobile app no longer shows up on an unrelated website with a similar name.
+```
+
 ## Category and links
 
 - Category: Privacy & Security, in both stores.

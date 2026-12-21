@@ -1,3 +1,9 @@
+## 0.2.4
+
+- Security: `Mailbox.download()` never asks the servers nor the relays the sender of an email lists. Anyone could send an email that told them when it was opened, and from which IP address.
+- Security: `Mailbox.download()` gives up on a server that sends more than 50 MiB, rather than hold all of it in memory. An email over that size throws an `EmailDownloadException`.
+- `Mailbox.messages()` leaves out an email whose Blossom reference is malformed: a hash that is not a SHA-256 in lowercase hexadecimal, or no key or nonce.
+
 ## 0.2.3
 
 - `Vault.delete()` deletes a vault for good from its relays: a request to vanish for all relays (NIP-62), which drops the gift wraps sent to the vault too (NIP-59), and an empty relay list on the indexers. `Mailbox.deleteAll()` does the same for a mailbox, with its key. Both return the relays that did not accept, with why.

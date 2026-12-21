@@ -337,6 +337,13 @@ void main() {
         );
         return null;
       },
+      'undoDeleteMessage': (args) async {
+        (await sync()).inboxes.undoDelete(
+          args['key'] as String,
+          args['wrapId'] as String,
+        );
+        return null;
+      },
     },
   );
   globalContext['submarineCore'] = createJSInteropWrapper(_JsCore(core));

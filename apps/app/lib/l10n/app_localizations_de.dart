@@ -1613,11 +1613,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get saveEmail => 'E-Mail speichern (.eml)';
 
   @override
-  String get deleteMessageTitle => 'Diese Nachricht löschen?';
+  String get messageDeleted => 'Nachricht gelöscht';
 
   @override
-  String get deleteMessageBody =>
-      'Sie wird auf allen Geräten aus dem Postfach gelöscht. Das lässt sich nicht rückgängig machen.';
+  String get undo => 'Rückgängig';
 
   @override
   String get refreshInbox => 'Aktualisieren';

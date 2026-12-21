@@ -1623,11 +1623,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get saveEmail => 'Enregistrer l\'e-mail (.eml)';
 
   @override
-  String get deleteMessageTitle => 'Supprimer ce message ?';
+  String get messageDeleted => 'Message supprimé';
 
   @override
-  String get deleteMessageBody =>
-      'Il sera effacé de la boîte mail, sur tous les appareils. Vous ne pourrez pas revenir en arrière.';
+  String get undo => 'Annuler';
 
   @override
   String get refreshInbox => 'Actualiser';

@@ -1,5 +1,5 @@
 import moreHoriz from "@material-design-icons/svg/round/more_horiz.svg";
-import { type ReactElement, useRef } from "react";
+import { type MouseEvent, type ReactElement, useRef } from "react";
 import { Menu, MenuItem, MenuTrigger, Popover, Separator } from "react-aria-components";
 import { IconButton } from "./Button";
 import { Icon } from "./Icon";
@@ -86,6 +86,16 @@ export function ContextMenu<K extends string>({
       </Popover>
     </>
   );
+}
+
+/**
+ * Where a `ContextMenu` of a row opens: where the pointer clicked in the row, or below its start
+ * for the context menu key, whose event points elsewhere.
+ */
+export function menuPoint({ clientX: x, clientY: y, currentTarget }: MouseEvent<HTMLElement>) {
+  const row = currentTarget.getBoundingClientRect();
+  const inRow = x >= row.left && x <= row.right && y >= row.top && y <= row.bottom;
+  return inRow ? { x, y } : { x: row.left + 16, y: row.bottom };
 }
 
 function menuItems<K extends string>(actions: MenuAction<K>[]) {

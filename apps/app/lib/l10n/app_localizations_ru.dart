@@ -1648,11 +1648,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get saveEmail => 'Сохранить письмо (.eml)';
 
   @override
-  String get deleteMessageTitle => 'Удалить это сообщение?';
+  String get messageDeleted => 'Сообщение удалено';
 
   @override
-  String get deleteMessageBody =>
-      'Оно будет стёрто из почтового ящика на всех устройствах. Это действие нельзя отменить.';
+  String get undo => 'Отменить';
 
   @override
   String get refreshInbox => 'Обновить';

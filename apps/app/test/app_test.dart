@@ -2365,7 +2365,7 @@ void main() {
       matching: find.byType(FieldCard),
     );
     expect(
-      find.descendant(of: card, matching: find.byType(Material)),
+      find.descendant(of: card, matching: find.byType(Material)).first,
       paints..rect(color: Theme.of(tester.element(card)).hoverColor),
     );
     await mouse.removePointer();
@@ -2397,6 +2397,158 @@ void main() {
     await settle(tester);
     expect(inDialog('Your code is 123456'), findsOneWidget);
     expect(inDialog('Example Store <noreply@store.example>'), findsOneWidget);
+    await close(tester);
+  });
+
+  /// Opens a login whose mailbox holds the private [messages], the newest
+  /// first, on this device alone.
+  Future<Mailbox> openMailbox(
+    WidgetTester tester,
+    List<String> messages, {
+    Size size = const Size(1280, 1000),
+  }) async {
+    setScreen(tester, size);
+    const factory = Bip340EventSignerFactory();
+    final mailbox = generateMailbox('uid.ovh', signerFactory: factory);
+    await open(
+      tester,
+      items: [
+        Cipher(
+          type: CipherType.login,
+          name: 'Shop',
+          login: Login(username: mailbox.address),
+          fields: [
+            Field(
+              name: 'Mailbox key',
+              value: mailbox.key,
+              type: FieldType.hidden,
+            ),
+          ],
+        ),
+      ],
+    );
+    final signer = factory.create(privateKey: Nip19.decode(mailbox.key));
+    final sender = factory.createWithNewKeyPair();
+    await tester.runAsync(() async {
+      final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+      for (final (index, text) in messages.indexed) {
+        await ndk.config.cache.saveEvent(
+          await _giftWrap(
+            Nip01Event(
+              pubKey: sender.getPublicKey(),
+              kind: 14,
+              tags: const [],
+              content: text,
+              createdAt: now - index * 60,
+            ),
+            sender,
+            signer.getPublicKey(),
+          ),
+        );
+      }
+    });
+    await tester.pumpWidget(
+      SubmarineApp(
+        vaults: vaults,
+        lock: lock,
+        appearance: appearance,
+        clipboard: clipboard,
+        screenCapture: screenCapture,
+        mail: mail,
+      ),
+    );
+    await settle(tester);
+    await tester.tap(find.text('Shop'));
+    await pumpUntil(
+      tester,
+      () => find.text(messages.first).evaluate().isNotEmpty,
+    );
+    return Mailbox(ndk: ndk, signer: signer);
+  }
+
+  /// The texts of the messages [mailbox] still holds on this device.
+  Future<List<String>> textsOf(WidgetTester tester, Mailbox mailbox) async => [
+    for (final message in (await tester.runAsync(mailbox.messages))!)
+      (message as DirectMessage).text,
+  ];
+
+  testWidgets('deletes a message from its row under the pointer, unless '
+      'undone within 5 seconds', (tester) async {
+    final mailbox = await openMailbox(tester, ['Newest', 'Oldest']);
+    expect(silentTooltip('Delete'), findsNothing);
+    final height = tester.getSize(find.byType(FieldCard).last).height;
+
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: tester.getCenter(find.text('Newest')));
+    await settle(tester);
+    expect(silentTooltip('Delete'), findsOneWidget);
+    expect(tester.getSize(find.byType(FieldCard).last).height, height);
+
+    await tester.tap(silentTooltip('Delete'));
+    await tester.pump();
+    expect(find.text('Newest'), findsNothing);
+    expect(find.text('Message deleted'), findsOneWidget);
+    expect(find.text('Oldest'), findsOneWidget);
+    expect(tester.getSize(find.byType(FieldCard).last).height, height);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pump(const Duration(seconds: 6));
+    expect(find.text('Newest'), findsOneWidget);
+    expect(find.text('Message deleted'), findsNothing);
+    expect(await textsOf(tester, mailbox), ['Newest', 'Oldest']);
+
+    await mouse.moveTo(tester.getCenter(find.text('Oldest')));
+    await settle(tester);
+    await tester.tap(silentTooltip('Delete'));
+    await tester.pump(const Duration(seconds: 4));
+    expect(await textsOf(tester, mailbox), ['Newest', 'Oldest']);
+    await tester.pump(const Duration(seconds: 1));
+    await pumpUntil(
+      tester,
+      () => find.text('Message deleted').evaluate().isEmpty,
+    );
+    expect(find.text('Newest'), findsOneWidget);
+    expect(await textsOf(tester, mailbox), ['Newest']);
+    await close(tester);
+  });
+
+  testWidgets('deletes a message with a swipe, or from its menu, on a phone', (
+    tester,
+  ) async {
+    await openMailbox(tester, ['Newest', 'Oldest'], size: const Size(390, 844));
+    await tester.ensureVisible(find.text('Oldest'));
+    await settle(tester);
+
+    await tester.drag(find.text('Newest'), const Offset(-300, 0));
+    await settle(tester);
+    expect(find.text('Newest'), findsNothing);
+    expect(find.text('Message deleted'), findsOneWidget);
+
+    await tester.longPress(find.text('Oldest'));
+    await settle(tester);
+    await tester.tap(find.text('Delete'));
+    await settle(tester);
+    expect(find.text('Message deleted'), findsNWidgets(2));
+    await close(tester);
+  });
+
+  testWidgets('deletes an open message, at once when the inbox closes', (
+    tester,
+  ) async {
+    final mailbox = await openMailbox(tester, ['Newest', 'Oldest']);
+
+    await tester.tap(find.text('Newest'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Delete'));
+    await settle(tester);
+    expect(find.byType(Dialog), findsNothing);
+    expect(find.text('Message deleted'), findsOneWidget);
+    expect(await textsOf(tester, mailbox), ['Newest', 'Oldest']);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    expect(await textsOf(tester, mailbox), ['Oldest']);
     await close(tester);
   });
 

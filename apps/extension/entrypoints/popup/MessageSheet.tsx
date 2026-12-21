@@ -6,7 +6,6 @@ import { Dialog, Heading, Link, Modal, ModalOverlay } from "react-aria-component
 import { useIntl } from "react-intl";
 import { FilledButton, IconButton, TextButton } from "@/components/Button";
 import { CopyButton } from "@/components/CopyButton";
-import { ConfirmDialog } from "@/components/Dialog";
 import { Sheet } from "@/components/Sheet";
 import { callCore, type MailMessage } from "@/lib/core";
 import { dayTimeFormat } from "@/lib/i18n";
@@ -22,16 +21,16 @@ export function MessageSheet({
   mailboxKey,
   message,
   onClose,
+  onDelete,
 }: {
   mailboxKey: string;
   message: MailMessage;
   onClose: () => void;
+  onDelete: () => void;
 }) {
   const { formatMessage: t, formatDate } = useIntl();
   const [opened, setOpened] = useState<MailMessage | "failed">();
   const [attempt, setAttempt] = useState(0);
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
-  const [deleting, setDeleting] = useState(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: attempt tells when to try again.
   useEffect(() => {
     let current = true;
@@ -44,16 +43,6 @@ export function MessageSheet({
       current = false;
     };
   }, [mailboxKey, message.wrapId, attempt]);
-
-  async function remove() {
-    setDeleting(true);
-    try {
-      await callCore("deleteMessage", { key: mailboxKey, wrapId: message.wrapId });
-      onClose();
-    } finally {
-      setDeleting(false);
-    }
-  }
 
   const email = message.kind === "email" ? message : undefined;
   const mime = opened !== "failed" && opened?.kind === "email" ? opened.mime : undefined;
@@ -72,22 +61,7 @@ export function MessageSheet({
               onPress={() => mime && saveFile(emlFileName(email.subject), mime, "message/rfc822")}
             />
           )}
-          <IconButton
-            icon={deleteOutline}
-            label={t({ id: "delete" })}
-            isDisabled={deleting}
-            onPress={() => setConfirmingDelete(true)}
-          />
-          <ConfirmDialog
-            title={t({ id: "deleteMessageTitle" })}
-            cancel={t({ id: "cancel" })}
-            confirm={t({ id: "delete" })}
-            onConfirm={() => void remove()}
-            isOpen={confirmingDelete}
-            onOpenChange={setConfirmingDelete}
-          >
-            <p>{t({ id: "deleteMessageBody" })}</p>
-          </ConfirmDialog>
+          <IconButton icon={deleteOutline} label={t({ id: "delete" })} onPress={onDelete} />
         </>
       }
     >

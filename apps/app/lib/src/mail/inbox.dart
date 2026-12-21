@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ndk/ndk.dart' show Nip19;
@@ -14,8 +15,10 @@ import '../items/field_tile.dart';
 import '../theme/theme.dart';
 import '../vaults/vaults.dart';
 import '../widgets/copy_button.dart';
+import '../widgets/row_menu.dart';
 import '../widgets/selectable_area.dart';
 import '../widgets/spinning_icon.dart';
+import '../widgets/spoken_status.dart';
 
 /// The emails and private messages of an item's mailbox, synced while it
 /// shows, unless [Vaults.pauseSync] paused the syncing.
@@ -33,6 +36,7 @@ class Inbox extends StatefulWidget {
 
 class _InboxState extends State<Inbox> {
   late final Mailbox _mailbox;
+  late final UndoableDeletions _deletions;
   bool? _paused;
   StreamSubscription<void>? _live;
   Future<void>? _syncing;
@@ -52,11 +56,23 @@ class _InboxState extends State<Inbox> {
         ),
         indexers: vaults.indexers,
       );
+      _deletions = UndoableDeletions(
+        _mailbox,
+        onSettled: () {
+          if (mounted) unawaited(_read());
+        },
+      );
       unawaited(_read());
     }
     if (vaults.syncPaused == _paused) return;
     _paused = vaults.syncPaused;
-    vaults.syncPaused ? _pause() : _sync();
+    if (vaults.syncPaused) {
+      _pause();
+      // The system may stop the app before their time.
+      unawaited(_deletions.flush());
+    } else {
+      _sync();
+    }
   }
 
   @override
@@ -64,7 +80,8 @@ class _InboxState extends State<Inbox> {
     _pause();
     // A fetch under way may still sign its AUTH.
     unawaited(
-      (_syncing ?? Future.value()).whenComplete(_mailbox.signer.dispose),
+      Future.wait([_deletions.flush(), ?_syncing])
+          .whenComplete(_mailbox.signer.dispose),
     );
     super.dispose();
   }
@@ -114,6 +131,14 @@ class _InboxState extends State<Inbox> {
       _reading = false;
     }
   }
+
+  void _delete(MailMessage message) {
+    _deletions.delete(message);
+    if (mounted) setState(() {});
+  }
+
+  void _undo(MailMessage message) =>
+      setState(() => _deletions.undo(message.wrapId));
 
   void _report(Object error, StackTrace stack, String context) =>
       FlutterError.reportError(
@@ -171,15 +196,23 @@ class _InboxState extends State<Inbox> {
                 ),
               ),
             for (final message in _messages)
-              _MessageRow(
-                message: message,
-                onTap: () => _showMessage(
-                  context,
-                  _mailbox,
-                  message,
-                  onDeleted: () => unawaited(_read()),
+              if (_deletions.contains(message.wrapId))
+                _DeletedRow(
+                  key: ValueKey(message.wrapId),
+                  onUndo: () => _undo(message),
+                )
+              else
+                _MessageRow(
+                  key: ValueKey(message.wrapId),
+                  message: message,
+                  onTap: () => _showMessage(
+                    context,
+                    _mailbox,
+                    message,
+                    onDelete: () => _delete(message),
+                  ),
+                  onDelete: () => _delete(message),
                 ),
-              ),
           ],
         ),
       ],
@@ -187,16 +220,78 @@ class _InboxState extends State<Inbox> {
   }
 }
 
-class _MessageRow extends StatelessWidget {
-  const _MessageRow({required this.message, required this.onTap});
+/// Deleted from its row: with the button that takes the place of its date
+/// under the pointer or the focus, with a swipe on a phone, or from its menu.
+class _MessageRow extends StatefulWidget {
+  const _MessageRow({
+    super.key,
+    required this.message,
+    required this.onTap,
+    required this.onDelete,
+  });
 
   final MailMessage message;
   final VoidCallback onTap;
+  final VoidCallback onDelete;
+
+  @override
+  State<_MessageRow> createState() => _MessageRowState();
+}
+
+class _MessageRowState extends State<_MessageRow> {
+  var _hovered = false;
+  var _focused = false;
+
+  Future<void> _openMenu([Offset? pointer]) async {
+    final delete = await showRowMenu<bool>(
+      context,
+      pointer: pointer,
+      items: [
+        PopupMenuItem(
+          value: true,
+          child: Row(
+            children: [
+              const Icon(Icons.delete_outline_rounded, size: 20),
+              const SizedBox(width: 12),
+              Text(context.l10n.delete),
+            ],
+          ),
+        ),
+      ],
+    );
+    if (mounted && (delete ?? false)) widget.onDelete();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final row = _row(context);
+    final swiped = switch (Theme.of(context).platform) {
+      TargetPlatform.android || TargetPlatform.iOS => true,
+      _ => false,
+    };
+    if (!swiped) return row;
+    final colors = Theme.of(context).colorScheme;
+    return Dismissible(
+      key: ValueKey(widget.message.wrapId),
+      direction: DismissDirection.endToStart,
+      // Its place goes to the button that undoes it.
+      resizeDuration: null,
+      background: Container(
+        color: colors.error,
+        alignment: AlignmentDirectional.centerEnd,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Icon(Icons.delete_outline_rounded, color: colors.onError),
+      ),
+      onDismissed: (_) => widget.onDelete(),
+      child: row,
+    );
+  }
+
+  Widget _row(BuildContext context) {
     final l10n = context.l10n;
     final palette = context.palette;
+    final message = widget.message;
+    final showsDelete = _hovered || _focused;
     const name = TextStyle(fontSize: 15, fontWeight: FontWeight.w600);
     final (icon, kind, sender, senderStyle, summary) = switch (message) {
       Email(:final from, :final fromName, :final subject) => (
@@ -218,45 +313,106 @@ class _MessageRow extends StatelessWidget {
     return Semantics(
       button: true,
       label: '$kind, $sender, $summary, $date',
+      onTap: widget.onTap,
+      customSemanticsActions: {
+        CustomSemanticsAction(label: l10n.delete): widget.onDelete,
+      },
       excludeSemantics: true,
       child: InkWell(
-        onTap: onTap,
+        onTap: widget.onTap,
+        onLongPress: _openMenu,
+        onSecondaryTapUp: (details) => _openMenu(details.globalPosition),
+        onHover: (hovered) => setState(() => _hovered = hovered),
+        onFocusChange: (focused) => setState(() => _focused = focused),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          padding: EdgeInsets.fromLTRB(16, 12, showsDelete ? 8 : 16, 12),
+          child: ConstrainedBox(
+            // As high as its delete button, shown or not.
+            constraints: const BoxConstraints(minHeight: 40),
+            child: Row(
+              children: [
+                Icon(icon, color: palette.muted),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              sender,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: senderStyle,
+                            ),
+                          ),
+                          if (!showsDelete) ...[
+                            const SizedBox(width: 8),
+                            Text(
+                              date,
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: palette.muted,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                      Text(
+                        summary,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 13, color: palette.muted),
+                      ),
+                    ],
+                  ),
+                ),
+                if (showsDelete)
+                  SizedBox.square(
+                    dimension: 40,
+                    child: IconButton(
+                      tooltip: l10n.delete,
+                      onPressed: widget.onDelete,
+                      padding: EdgeInsets.zero,
+                      icon: const Icon(Icons.delete_outline_rounded),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// In the place of a message deleted, while it can be undone.
+class _DeletedRow extends StatelessWidget {
+  const _DeletedRow({super.key, required this.onUndo});
+
+  final VoidCallback onUndo;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return SpokenStatus(
+      message: l10n.messageDeleted,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+        child: ConstrainedBox(
+          // As high as the message it replaces.
+          constraints: const BoxConstraints(minHeight: 48),
           child: Row(
             children: [
-              Icon(icon, color: palette.muted),
-              const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            sender,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: senderStyle,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          date,
-                          style: TextStyle(fontSize: 13, color: palette.muted),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      summary,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 13, color: palette.muted),
-                    ),
-                  ],
+                child: Text(
+                  l10n.messageDeleted,
+                  style: TextStyle(color: context.palette.muted),
                 ),
               ),
+              const SizedBox(width: 8),
+              TextButton(onPressed: onUndo, child: Text(l10n.undo)),
             ],
           ),
         ),
@@ -291,14 +447,14 @@ Future<void> _showMessage(
   BuildContext context,
   Mailbox mailbox,
   MailMessage message, {
-  required VoidCallback onDeleted,
+  required VoidCallback onDelete,
 }) {
   final wide = context.isWide;
   final view = _MessageView(
     mailbox: mailbox,
     message: message,
     closable: wide,
-    onDeleted: onDeleted,
+    onDelete: onDelete,
   );
   if (wide) {
     return showDialog<void>(
@@ -332,7 +488,7 @@ class _MessageView extends StatefulWidget {
     required this.mailbox,
     required this.message,
     required this.closable,
-    required this.onDeleted,
+    required this.onDelete,
   });
 
   final Mailbox mailbox;
@@ -341,7 +497,7 @@ class _MessageView extends StatefulWidget {
   /// Shows a close button, where no drag handle closes the view.
   final bool closable;
 
-  final VoidCallback onDeleted;
+  final VoidCallback onDelete;
 
   @override
   State<_MessageView> createState() => _MessageViewState();
@@ -351,7 +507,6 @@ class _MessageViewState extends State<_MessageView> {
   /// The message, a large email downloaded once the view opens.
   late Future<MailMessage> _opened = _open();
 
-  var _deleting = false;
   var _saveFailed = false;
 
   Future<MailMessage> _open() async => switch (widget.message) {
@@ -372,16 +527,9 @@ class _MessageViewState extends State<_MessageView> {
     }
   }
 
-  Future<void> _delete() async {
-    if (!await _confirmDelete(context)) return;
-    setState(() => _deleting = true);
-    try {
-      await widget.mailbox.delete(widget.message);
-    } finally {
-      if (mounted) setState(() => _deleting = false);
-    }
-    widget.onDeleted();
-    if (mounted) Navigator.pop(context);
+  void _delete() {
+    Navigator.pop(context);
+    widget.onDelete();
   }
 
   @override
@@ -435,7 +583,7 @@ class _MessageViewState extends State<_MessageView> {
                       ),
                     IconButton(
                       tooltip: l10n.delete,
-                      onPressed: _deleting ? null : _delete,
+                      onPressed: _delete,
                       icon: const Icon(Icons.delete_outline_rounded),
                     ),
                     if (widget.closable)
@@ -502,33 +650,6 @@ String _emlFileName(String subject) {
       .take(80)
       .toString();
   return '${name.isEmpty ? 'email' : name}.eml';
-}
-
-Future<bool> _confirmDelete(BuildContext context) async {
-  final l10n = context.l10n;
-  final colors = Theme.of(context).colorScheme;
-  final delete = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(l10n.deleteMessageTitle),
-      content: Text(l10n.deleteMessageBody),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, true),
-          style: FilledButton.styleFrom(
-            backgroundColor: colors.error,
-            foregroundColor: colors.onError,
-          ),
-          child: Text(l10n.delete),
-        ),
-      ],
-    ),
-  );
-  return delete ?? false;
 }
 
 /// [text] with its web links tappable, each opened once the user saw where it

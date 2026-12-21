@@ -1604,11 +1604,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveEmail => 'Save email (.eml)';
 
   @override
-  String get deleteMessageTitle => 'Delete this message?';
+  String get messageDeleted => 'Message deleted';
 
   @override
-  String get deleteMessageBody =>
-      'It is erased from the mailbox, on every device. This cannot be undone.';
+  String get undo => 'Undo';
 
   @override
   String get refreshInbox => 'Refresh';

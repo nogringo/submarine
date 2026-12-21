@@ -1617,11 +1617,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get saveEmail => 'Guardar e-mail (.eml)';
 
   @override
-  String get deleteMessageTitle => 'Eliminar esta mensagem?';
+  String get messageDeleted => 'Mensagem eliminada';
 
   @override
-  String get deleteMessageBody =>
-      'Será apagada da caixa de correio, em todos os dispositivos. Esta ação não pode ser anulada.';
+  String get undo => 'Anular';
 
   @override
   String get refreshInbox => 'Atualizar';
@@ -3285,11 +3284,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get saveEmail => 'Salvar e-mail (.eml)';
 
   @override
-  String get deleteMessageTitle => 'Excluir esta mensagem?';
+  String get messageDeleted => 'Mensagem excluída';
 
   @override
-  String get deleteMessageBody =>
-      'Ela será apagada da caixa de e-mail, em todos os dispositivos. Esta ação não pode ser desfeita.';
+  String get undo => 'Desfazer';
 
   @override
   String get refreshInbox => 'Atualizar';

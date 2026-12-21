@@ -2765,17 +2765,17 @@ abstract class AppLocalizations {
   /// **'Save email (.eml)'**
   String get saveEmail;
 
-  /// Title of the dialog that asks before deleting an email or private message.
+  /// Takes the place of an email or private message in the inbox for 5 seconds once deleted, next to the button that undoes it. Also read by screen readers.
   ///
   /// In en, this message translates to:
-  /// **'Delete this message?'**
-  String get deleteMessageTitle;
+  /// **'Message deleted'**
+  String get messageDeleted;
 
-  /// Body of that dialog.
+  /// Button that brings back the message just deleted. Not "Cancel": the deletion already happened for the user.
   ///
   /// In en, this message translates to:
-  /// **'It is erased from the mailbox, on every device. This cannot be undone.'**
-  String get deleteMessageBody;
+  /// **'Undo'**
+  String get undo;
 
   /// Button next to the inbox title, fetching its latest messages from the relays again.
   ///

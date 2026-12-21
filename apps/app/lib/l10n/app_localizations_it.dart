@@ -1621,11 +1621,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get saveEmail => 'Salva email (.eml)';
 
   @override
-  String get deleteMessageTitle => 'Eliminare questo messaggio?';
+  String get messageDeleted => 'Messaggio eliminato';
 
   @override
-  String get deleteMessageBody =>
-      'Verrà cancellato dalla casella di posta, su tutti i dispositivi. Questa azione non può essere annullata.';
+  String get undo => 'Annulla';
 
   @override
   String get refreshInbox => 'Aggiorna';

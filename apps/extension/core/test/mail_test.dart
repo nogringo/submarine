@@ -253,16 +253,35 @@ void main() {
         expect(email, containsPair('mime', _email));
       });
 
-      test('deletes a message, on its relays too', () async {
+      test('deletes a message on its relays once its inbox closes', () async {
         final wrap = await send(14, 'Hello');
         await sync.inboxes.sync(mailbox.key);
 
         await sync.inboxes.delete(mailbox.key, wrap.id);
 
+        final [message] = await sync.inboxes.messages(mailbox.key);
+        expect(message, containsPair('deleted', true));
+        expect(inboxRelay.matchingEvents(Filter(ids: [wrap.id])), hasLength(1));
+
+        await sync.inboxes.close(mailbox.key);
+
         expect(await sync.inboxes.messages(mailbox.key), isEmpty);
         await _until(
           () async => inboxRelay.matchingEvents(Filter(ids: [wrap.id])).isEmpty,
         );
+      });
+
+      test('keeps a message whose deletion is undone', () async {
+        final wrap = await send(14, 'Hello');
+        await sync.inboxes.sync(mailbox.key);
+        await sync.inboxes.delete(mailbox.key, wrap.id);
+
+        sync.inboxes.undoDelete(mailbox.key, wrap.id);
+
+        final [message] = await sync.inboxes.messages(mailbox.key);
+        expect(message, isNot(contains('deleted')));
+        await sync.inboxes.close(mailbox.key);
+        expect(await sync.inboxes.messages(mailbox.key), hasLength(1));
       });
 
       test('brings nothing more once closed', () async {

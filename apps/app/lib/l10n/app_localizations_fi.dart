@@ -1607,11 +1607,10 @@ class AppLocalizationsFi extends AppLocalizations {
   String get saveEmail => 'Tallenna sähköposti (.eml)';
 
   @override
-  String get deleteMessageTitle => 'Poistetaanko viesti?';
+  String get messageDeleted => 'Viesti poistettu';
 
   @override
-  String get deleteMessageBody =>
-      'Se poistetaan postilaatikosta kaikilla laitteilla. Toimintoa ei voi kumota.';
+  String get undo => 'Kumoa';
 
   @override
   String get refreshInbox => 'Päivitä';

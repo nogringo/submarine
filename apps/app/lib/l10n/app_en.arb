@@ -2004,13 +2004,13 @@
   "@saveEmail": {
     "description": "Tooltip of the button of an opened email that saves the whole message, attachments included, as a .eml file."
   },
-  "deleteMessageTitle": "Delete this message?",
-  "@deleteMessageTitle": {
-    "description": "Title of the dialog that asks before deleting an email or private message."
+  "messageDeleted": "Message deleted",
+  "@messageDeleted": {
+    "description": "Takes the place of an email or private message in the inbox for 5 seconds once deleted, next to the button that undoes it. Also read by screen readers."
   },
-  "deleteMessageBody": "It is erased from the mailbox, on every device. This cannot be undone.",
-  "@deleteMessageBody": {
-    "description": "Body of that dialog."
+  "undo": "Undo",
+  "@undo": {
+    "description": "Button that brings back the message just deleted. Not \"Cancel\": the deletion already happened for the user."
   },
   "refreshInbox": "Refresh",
   "@refreshInbox": {

@@ -10,6 +10,7 @@ import '../router.dart';
 import '../vaults/vaults.dart';
 import '../widgets/copy_button.dart';
 import '../widgets/item_icon.dart';
+import '../widgets/row_menu.dart';
 import '../widgets/search_field.dart';
 import '../widgets/selectable_row.dart';
 import '../widgets/sync_status.dart';
@@ -487,18 +488,9 @@ class _ItemRow extends StatelessWidget {
   Future<void> _openMenu(BuildContext context, [Offset? pointer]) async {
     final cipher = entry.item.cipher;
     final actions = ItemAction.available(cipher);
-    final overlay =
-        Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
-    final row = context.findRenderObject()! as RenderBox;
-    final anchor = pointer != null
-        ? pointer & Size.zero
-        : row.localToGlobal(Offset.zero) & row.size;
-    final action = await showMenu<ItemAction>(
-      context: context,
-      position: RelativeRect.fromRect(
-        anchor.shift(-overlay.localToGlobal(Offset.zero)),
-        Offset.zero & overlay.size,
-      ),
+    final action = await showRowMenu<ItemAction>(
+      context,
+      pointer: pointer,
       items: [
         for (final (index, action) in actions.indexed) ...[
           if (index > 0 && action.copies != actions[index - 1].copies)

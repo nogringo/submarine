@@ -685,21 +685,57 @@ describe.each<BrowserName>(["chrome", "firefox"])("%s", (name) => {
     );
   });
 
-  it("deletes a message of the mailbox, once confirmed", async () => {
+  const summaries = (expected: string) =>
+    extension.popup.waitForFunction(
+      (expected) =>
+        [...document.querySelectorAll(".inbox-summary")]
+          .map((summary) => summary.textContent)
+          .join() === expected,
+      {},
+      expected,
+    );
+  const undoFocused = () =>
+    extension.popup.waitForFunction(
+      () => document.activeElement === document.querySelector(".inbox-deleted button"),
+    );
+
+  it("deletes a message from its row, then undoes it", async () => {
     const { popup } = extension;
+    const height = () => popup.$eval(".inbox-messages", (list) => list.clientHeight);
+    const before = await height();
+    // Shows it in Firefox, where no pointer hovers the row.
+    await popup.focus(".inbox-item:nth-child(1) .inbox-delete");
+    await extension.click(".inbox-item:nth-child(1) .inbox-delete");
+    await popup.waitForSelector(`.inbox-deleted ::-p-text(${english.messageDeleted})`);
+    await summaries("Confirm your address");
+    await undoFocused();
+    expect(await height()).toBe(before);
+    expect(await violations(popup)).toEqual([]);
+    await extension.click(`.inbox-deleted button::-p-text(${english.undo})`);
+    await summaries("See you at 8,Confirm your address");
+    await popup.waitForFunction(
+      () => document.activeElement === document.querySelector(".inbox-item:nth-child(1) button"),
+    );
+  });
+
+  it("deletes a message from its menu, or once open, for good after a while", async () => {
+    const { popup } = extension;
+    await extension.rightClick(".inbox-item:nth-child(1) .inbox-message");
+    await extension.click(`[role=menuitem]::-p-text(${english.delete})`);
+    await undoFocused();
+    await extension.click(`.inbox-deleted button::-p-text(${english.undo})`);
+    await summaries("See you at 8,Confirm your address");
+
     await extension.click(".inbox-item:nth-child(1) .inbox-message");
     await popup.waitForSelector(`.sheet-title::-p-text(${english.privateMessage})`);
     await popup.waitForSelector(".message-text::-p-text(See you at 8)");
     await extension.click(`.sheet button[aria-label=${english.delete}]`);
-    await popup.waitForSelector(`[role=alertdialog] ::-p-text(${english.deleteMessageTitle})`);
-    expect(await violations(popup)).toEqual([]);
-    await extension.click(`[role=alertdialog] button::-p-text(${english.delete})`);
     await popup.waitForSelector(".sheet", { hidden: true });
-    await popup.waitForFunction(
-      () =>
-        [...document.querySelectorAll(".inbox-summary")]
-          .map((summary) => summary.textContent)
-          .join() === "Confirm your address",
+    await undoFocused();
+    await popup.waitForSelector(".inbox-deleted", { hidden: true, timeout: 10_000 });
+    await summaries("Confirm your address");
+    expect(await popup.evaluate(() => document.activeElement?.className)).toContain(
+      "inbox-message",
     );
     await extension.press("Escape");
     await popup.waitForSelector(".item-detail", { hidden: true });

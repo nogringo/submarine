@@ -20,6 +20,16 @@
   list-style: none;
 }
 
+.inbox-item {
+  position: relative;
+}
+
+/* One height, for the list not to move as a message is deleted. */
+.inbox-message,
+.inbox-deleted {
+  min-height: 64px;
+}
+
 .inbox-item + .inbox-item {
   border-top: 1px solid var(--line);
 }
@@ -38,8 +48,28 @@
   cursor: pointer;
 }
 
-.inbox-message[data-hovered] {
+.inbox-item:hover .inbox-message {
   background: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+/* In the place of the date, under the pointer or the focus. */
+.button.inbox-delete {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 8px;
+  height: 40px;
+  margin-block: auto;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.inbox-deleted {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 8px 8px 16px;
+  color: var(--muted);
 }
 
 .inbox-message-text {
@@ -81,4 +111,19 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.inbox-item:is(:hover, :has([data-focus-visible])) {
+  .inbox-message {
+    padding-inline-end: 56px;
+  }
+
+  .inbox-date {
+    opacity: 0;
+  }
+
+  .inbox-delete {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }

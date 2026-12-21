@@ -1566,10 +1566,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveEmail => '保存邮件 (.eml)';
 
   @override
-  String get deleteMessageTitle => '要删除此消息吗？';
+  String get messageDeleted => '消息已删除';
 
   @override
-  String get deleteMessageBody => '它将从所有设备上的邮箱中清除。此操作无法撤销。';
+  String get undo => '撤销';
 
   @override
   String get refreshInbox => '刷新';

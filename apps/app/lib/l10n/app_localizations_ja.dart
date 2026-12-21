@@ -1582,10 +1582,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get saveEmail => 'メールを保存 (.eml)';
 
   @override
-  String get deleteMessageTitle => 'このメッセージを削除しますか？';
+  String get messageDeleted => 'メッセージを削除しました';
 
   @override
-  String get deleteMessageBody => 'すべてのデバイスで、メールボックスから消去されます。この操作は元に戻せません。';
+  String get undo => '元に戻す';
 
   @override
   String get refreshInbox => '更新';

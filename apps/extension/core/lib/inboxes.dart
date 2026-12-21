@@ -21,11 +21,18 @@ class Inboxes {
   final _open = <String, _Inbox>{};
 
   /// The messages of the mailbox of [key] in the ndk cache, the newest first,
-  /// without the text of an email nor its MIME, see [message].
-  Future<List<Map<String, Object?>>> messages(String key) async => [
-    for (final message in await _inbox(key).mailbox.messages())
-      _toJson(message, whole: false),
-  ];
+  /// without the text of an email nor its MIME, see [message]. Those [delete]d
+  /// that can still be undone are marked so.
+  Future<List<Map<String, Object?>>> messages(String key) async {
+    final inbox = _inbox(key);
+    return [
+      for (final message in await inbox.mailbox.messages())
+        {
+          ..._toJson(message, whole: false),
+          if (inbox.deletions.contains(message.wrapId)) 'deleted': true,
+        },
+    ];
+  }
 
   /// Fetches the latest messages of the mailbox of [key], then brings what
   /// arrives until [close].
@@ -44,11 +51,16 @@ class Inboxes {
     }
   }
 
-  /// Deletes the message [wrapId] of the mailbox of [key], see
-  /// [Mailbox.delete].
+  /// Deletes the message [wrapId] of the mailbox of [key] in a while, or once
+  /// it closes, unless [undoDelete] is called before, see [UndoableDeletions].
   Future<void> delete(String key, String wrapId) async {
     final inbox = _inbox(key);
-    await inbox.mailbox.delete(await inbox.find(wrapId));
+    inbox.deletions.delete(await inbox.find(wrapId));
+    onChanged();
+  }
+
+  void undoDelete(String key, String wrapId) {
+    _inbox(key).deletions.undo(wrapId);
     onChanged();
   }
 
@@ -100,6 +112,12 @@ class _Inbox {
   _Inbox(this.mailbox, this._onChanged);
 
   final Mailbox mailbox;
+  late final deletions = UndoableDeletions(
+    mailbox,
+    onSettled: () {
+      if (!_closed) _onChanged();
+    },
+  );
   final void Function() _onChanged;
   StreamSubscription<void>? _live;
   Future<void>? _syncing;
@@ -131,9 +149,12 @@ class _Inbox {
 
   Future<void> close() async {
     _closed = true;
-    await _live?.cancel();
-    // A fetch under way may still sign its AUTH.
-    await _syncing;
+    await Future.wait([
+      deletions.flush(),
+      ?_live?.cancel(),
+      // A fetch under way may still sign its AUTH.
+      ?_syncing,
+    ]);
     mailbox.signer.dispose();
   }
 }

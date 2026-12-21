@@ -1617,11 +1617,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get saveEmail => 'Guardar correo (.eml)';
 
   @override
-  String get deleteMessageTitle => '¿Eliminar este mensaje?';
+  String get messageDeleted => 'Mensaje eliminado';
 
   @override
-  String get deleteMessageBody =>
-      'Se borrará del buzón en todos los dispositivos. Esta acción no se puede deshacer.';
+  String get undo => 'Deshacer';
 
   @override
   String get refreshInbox => 'Actualizar';

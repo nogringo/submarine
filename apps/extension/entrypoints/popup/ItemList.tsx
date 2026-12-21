@@ -12,6 +12,7 @@ import { useIntl } from "react-intl";
 import { TextButton } from "@/components/Button";
 import { CopyButton } from "@/components/CopyButton";
 import { ItemIcon } from "@/components/ItemIcon";
+import { menuPoint } from "@/components/MoreMenu";
 import { callCore, type ItemSummary, type Vault } from "@/lib/core";
 import "./ItemList.css";
 
@@ -130,16 +131,6 @@ export function ItemList({
       </GridList>
     </Virtualizer>
   );
-}
-
-/**
- * Where the pointer clicked in the row, or below its start for the context menu key, whose event
- * points elsewhere.
- */
-function menuPoint({ clientX: x, clientY: y, currentTarget }: MouseEvent<HTMLElement>) {
-  const row = currentTarget.getBoundingClientRect();
-  const inRow = x >= row.left && x <= row.right && y >= row.top && y <= row.bottom;
-  return inRow ? { x, y } : { x: row.left + 16, y: row.bottom };
 }
 
 /** Unique across the vaults. */

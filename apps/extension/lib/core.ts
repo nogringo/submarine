@@ -79,6 +79,8 @@ export type MailMessage = {
   pubkey: string;
   /** In milliseconds. */
   date: number;
+  /** Deleted, which `undoDeleteMessage` can still undo. */
+  deleted?: boolean;
 } & (
   | {
       kind: "email";
@@ -299,8 +301,12 @@ export interface CoreMethods {
    * `messageNotFound` or `emailDownloadFailed`.
    */
   inboxMessage: { args: { key: string; wrapId: string }; result: MailMessage };
-  /** Deletes a message, on the relays of its mailbox too. */
+  /**
+   * Deletes a message, on the relays of its mailbox too, once 5 seconds passed to undo it, or the
+   * inbox or the popup closed.
+   */
   deleteMessage: { args: { key: string; wrapId: string }; result: null };
+  undoDeleteMessage: { args: { key: string; wrapId: string }; result: null };
 }
 
 /** Calls a method of the Dart core, which runs in the background. */

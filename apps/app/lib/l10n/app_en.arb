@@ -1914,22 +1914,54 @@
       }
     }
   },
-  "deleteVaultFailed": "The vault could not be deleted.",
-  "@deleteVaultFailed": {
-    "description": "Error under the row deleting the vault, when the signer refused or this device could not save its vaults."
-  },
-  "deleteVaultRefusedTitle": "Vault deleted",
-  "@deleteVaultRefusedTitle": {
-    "description": "Title of the dialog shown once a vault is deleted for good, when relays refused to erase it."
-  },
-  "deleteVaultRefusedBody": "The vault is removed from this device. {count, plural, =1{Its relays were asked to erase it, and the one below refused.} other{Its relays were asked to erase it, and those below refused.}} What is left of it online stays encrypted: only its key opens it.",
-  "@deleteVaultRefusedBody": {
-    "description": "Body of that dialog. Under it, the count relays that refused, each with why, untranslated. Others may have accepted without erasing anything: do not say that they did.",
+  "deletingVaultTitle": "Deleting \"{name}\"",
+  "@deletingVaultTitle": {
+    "description": "Title of the dialog that shows a vault's deletion as it goes. It stays open until the deletion ends.",
     "placeholders": {
-      "count": {
-        "type": "int"
+      "name": {
+        "type": "String"
       }
     }
+  },
+  "deletingVaultRelays": "Relays of the vault",
+  "@deletingVaultRelays": {
+    "description": "Heading, in that dialog, of the relays asked to erase the vault, each with where its answer stands."
+  },
+  "deletingMailboxSearch": "Looking for its relays",
+  "@deletingMailboxSearch": {
+    "description": "In that dialog, under an email address deleted with the vault, while its relays are not known yet."
+  },
+  "deletingVaultCleanup": "Removing it from this device",
+  "@deletingVaultCleanup": {
+    "description": "In that dialog, once every relay answered, while the vault is removed from this device."
+  },
+  "vanishWaiting": "Waiting for an answer",
+  "@vanishWaiting": {
+    "description": "Under a relay in that dialog: it has yet to answer the request to erase."
+  },
+  "vanishAccepted": "Request accepted",
+  "@vanishAccepted": {
+    "description": "Under a relay in that dialog: it accepted the request to erase. Some relays accept without erasing anything: do not say that it erased."
+  },
+  "vanishRefused": "Request refused",
+  "@vanishRefused": {
+    "description": "Under a relay in that dialog: it refused the request to erase. Its reason follows, untranslated."
+  },
+  "vanishOutOfReach": "Out of reach, asked again later",
+  "@vanishOutOfReach": {
+    "description": "Under a relay in that dialog: it could not be reached or did not answer in time. The app asks it again later, after a restart too."
+  },
+  "deleteVaultDoneTitle": "Vault deleted",
+  "@deleteVaultDoneTitle": {
+    "description": "Title of that dialog once the vault is deleted."
+  },
+  "deleteVaultDoneBody": "The vault is removed from this device and its relays were asked to erase it. What is left of it online stays encrypted: only its key opens it.",
+  "@deleteVaultDoneBody": {
+    "description": "Body of that dialog once the vault is deleted, above the relays and what each answered. Some relays accept without erasing anything: do not say that they did."
+  },
+  "deleteVaultFailed": "The vault could not be deleted.",
+  "@deleteVaultFailed": {
+    "description": "Error in that dialog, when the signer refused or this device could not save its vaults."
   },
   "emailSettings": "Email",
   "@emailSettings": {

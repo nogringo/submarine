@@ -324,7 +324,14 @@ Future<void> main() async {
   )) {
     await deleteMailbox(ndk, key);
   }
-  final leftOut = await vault.delete();
+  final leftOut = await vault.delete(
+    onProgress: (progress) {
+      final answered = progress.values.where(
+        (relay) => relay.status != VanishStatus.waiting,
+      );
+      print('${answered.length} of ${progress.length} relays answered');
+    },
+  );
   for (final MapEntry(key: relay, value: (:reason, :refused))
       in leftOut.entries) {
     print('$relay ${refused ? 'refused' : 'is asked again later'}: $reason');

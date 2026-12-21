@@ -446,6 +446,37 @@ void main() {
       },
     );
 
+    test('tells where the request stands on each relay', () async {
+      const offline = 'ws://127.0.0.1:1';
+      final indexer = await _startRelay('indexer');
+      relay
+        ..rejectFirstEventPublishes = 1
+        ..rejectEventMessage = 'blocked: kind 62 not allowed';
+      vault = Vault(
+        ndk: ndk,
+        signer: signer,
+        relays: [relay.url, offline],
+        indexers: [indexer.url],
+      );
+      final progress = <VanishProgress>[];
+
+      await vault.delete(onProgress: progress.add);
+
+      const waiting = (status: VanishStatus.waiting, reason: '');
+      expect(progress.first, {
+        relay.url: waiting,
+        offline: waiting,
+        indexer.url: waiting,
+      });
+      final last = progress.last;
+      expect(last[relay.url], (
+        status: VanishStatus.refused,
+        reason: 'blocked: kind 62 not allowed',
+      ));
+      expect(last[offline]?.status, VanishStatus.outOfReach);
+      expect(last[indexer.url], (status: VanishStatus.accepted, reason: ''));
+    });
+
     test('tells the relays that refused, and why', () async {
       relay
         ..rejectFirstEventPublishes = 1

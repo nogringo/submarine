@@ -1551,21 +1551,40 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get deleteVaultFailed => 'Não foi possível eliminar o cofre.';
-
-  @override
-  String get deleteVaultRefusedTitle => 'Cofre eliminado';
-
-  @override
-  String deleteVaultRefusedBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Foi pedido aos seus relays que o apagassem, e os indicados abaixo recusaram.',
-      one: 'Foi pedido aos seus relays que o apagassem, e o indicado abaixo recusou.',
-    );
-    return 'O cofre foi removido deste dispositivo. $_temp0 O que resta dele online continua encriptado: só a sua chave o abre.';
+  String deletingVaultTitle(String name) {
+    return 'A eliminar \"$name\"';
   }
+
+  @override
+  String get deletingVaultRelays => 'Relays do cofre';
+
+  @override
+  String get deletingMailboxSearch => 'A procurar os seus relays';
+
+  @override
+  String get deletingVaultCleanup => 'A remover deste dispositivo';
+
+  @override
+  String get vanishWaiting => 'A aguardar resposta';
+
+  @override
+  String get vanishAccepted => 'Pedido aceite';
+
+  @override
+  String get vanishRefused => 'Pedido recusado';
+
+  @override
+  String get vanishOutOfReach => 'Inacessível, será pedido de novo mais tarde';
+
+  @override
+  String get deleteVaultDoneTitle => 'Cofre eliminado';
+
+  @override
+  String get deleteVaultDoneBody =>
+      'O cofre foi removido deste dispositivo e foi pedido aos seus relays que o apagassem. O que resta dele online continua encriptado: só a sua chave o abre.';
+
+  @override
+  String get deleteVaultFailed => 'Não foi possível eliminar o cofre.';
 
   @override
   String get emailSettings => 'E-mail';
@@ -3232,21 +3251,40 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
-  String get deleteVaultFailed => 'Não foi possível excluir o cofre.';
-
-  @override
-  String get deleteVaultRefusedTitle => 'Cofre excluído';
-
-  @override
-  String deleteVaultRefusedBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Os relays dele receberam um pedido para apagá-lo, e os indicados abaixo recusaram.',
-      one: 'Os relays dele receberam um pedido para apagá-lo, e o indicado abaixo recusou.',
-    );
-    return 'O cofre foi removido deste dispositivo. $_temp0 O que resta dele online continua criptografado: só a chave dele abre.';
+  String deletingVaultTitle(String name) {
+    return 'Excluindo \"$name\"';
   }
+
+  @override
+  String get deletingVaultRelays => 'Relays do cofre';
+
+  @override
+  String get deletingMailboxSearch => 'Procurando os relays dele';
+
+  @override
+  String get deletingVaultCleanup => 'Removendo deste dispositivo';
+
+  @override
+  String get vanishWaiting => 'Aguardando resposta';
+
+  @override
+  String get vanishAccepted => 'Pedido aceito';
+
+  @override
+  String get vanishRefused => 'Pedido recusado';
+
+  @override
+  String get vanishOutOfReach => 'Inacessível, será pedido de novo mais tarde';
+
+  @override
+  String get deleteVaultDoneTitle => 'Cofre excluído';
+
+  @override
+  String get deleteVaultDoneBody =>
+      'O cofre foi removido deste dispositivo e os relays dele receberam um pedido para apagá-lo. O que resta dele online continua criptografado: só a chave dele abre.';
+
+  @override
+  String get deleteVaultFailed => 'Não foi possível excluir o cofre.';
 
   @override
   String get emailSettings => 'E-mail';

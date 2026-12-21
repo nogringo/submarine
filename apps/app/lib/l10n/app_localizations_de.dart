@@ -1546,21 +1546,40 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get deleteVaultFailed => 'Der Tresor konnte nicht gelöscht werden.';
-
-  @override
-  String get deleteVaultRefusedTitle => 'Tresor gelöscht';
-
-  @override
-  String deleteVaultRefusedBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Seine Relays wurden gebeten, ihn zu löschen, und die unten aufgeführten haben abgelehnt.',
-      one: 'Seine Relays wurden gebeten, ihn zu löschen, und das unten aufgeführte hat abgelehnt.',
-    );
-    return 'Der Tresor ist von diesem Gerät entfernt. $_temp0 Was davon online übrig ist, bleibt verschlüsselt: Nur sein Schlüssel öffnet es.';
+  String deletingVaultTitle(String name) {
+    return '\"$name\" wird gelöscht';
   }
+
+  @override
+  String get deletingVaultRelays => 'Relays des Tresors';
+
+  @override
+  String get deletingMailboxSearch => 'Seine Relays werden gesucht';
+
+  @override
+  String get deletingVaultCleanup => 'Wird von diesem Gerät entfernt';
+
+  @override
+  String get vanishWaiting => 'Wartet auf Antwort';
+
+  @override
+  String get vanishAccepted => 'Anfrage angenommen';
+
+  @override
+  String get vanishRefused => 'Anfrage abgelehnt';
+
+  @override
+  String get vanishOutOfReach => 'Nicht erreichbar, wird später erneut gefragt';
+
+  @override
+  String get deleteVaultDoneTitle => 'Tresor gelöscht';
+
+  @override
+  String get deleteVaultDoneBody =>
+      'Der Tresor ist von diesem Gerät entfernt, und seine Relays wurden gebeten, ihn zu löschen. Was davon online übrig ist, bleibt verschlüsselt: Nur sein Schlüssel öffnet es.';
+
+  @override
+  String get deleteVaultFailed => 'Der Tresor konnte nicht gelöscht werden.';
 
   @override
   String get emailSettings => 'E-Mail';

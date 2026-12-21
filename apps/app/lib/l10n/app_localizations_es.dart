@@ -1551,21 +1551,40 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get deleteVaultFailed => 'No se pudo eliminar la caja fuerte.';
-
-  @override
-  String get deleteVaultRefusedTitle => 'Caja fuerte eliminada';
-
-  @override
-  String deleteVaultRefusedBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Se pidió a sus relays que la borraran, y los que aparecen abajo se negaron.',
-      one: 'Se pidió a sus relays que la borraran, y el que aparece abajo se negó.',
-    );
-    return 'La caja fuerte ya no está en este dispositivo. $_temp0 Lo que queda de ella en línea sigue cifrado: solo su clave lo abre.';
+  String deletingVaultTitle(String name) {
+    return 'Eliminando \"$name\"';
   }
+
+  @override
+  String get deletingVaultRelays => 'Relays de la caja fuerte';
+
+  @override
+  String get deletingMailboxSearch => 'Buscando sus relays';
+
+  @override
+  String get deletingVaultCleanup => 'Quitándola de este dispositivo';
+
+  @override
+  String get vanishWaiting => 'Esperando su respuesta';
+
+  @override
+  String get vanishAccepted => 'Solicitud aceptada';
+
+  @override
+  String get vanishRefused => 'Solicitud rechazada';
+
+  @override
+  String get vanishOutOfReach => 'Inaccesible, se volverá a pedir más tarde';
+
+  @override
+  String get deleteVaultDoneTitle => 'Caja fuerte eliminada';
+
+  @override
+  String get deleteVaultDoneBody =>
+      'La caja fuerte ya no está en este dispositivo y se pidió a sus relays que la borraran. Lo que queda de ella en línea sigue cifrado: solo su clave lo abre.';
+
+  @override
+  String get deleteVaultFailed => 'No se pudo eliminar la caja fuerte.';
 
   @override
   String get emailSettings => 'Correo electrónico';

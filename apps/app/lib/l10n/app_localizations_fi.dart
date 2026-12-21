@@ -1541,22 +1541,41 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get deleteVaultFailed => 'Holvia ei voitu poistaa pysyvästi.';
-
-  @override
-  String get deleteVaultRefusedTitle => 'Holvi poistettu';
-
-  @override
-  String deleteVaultRefusedBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'Sen releitä pyydettiin poistamaan se, ja alla olevat kieltäytyivät.',
-      one: 'Sen releitä pyydettiin poistamaan se, ja alla oleva kieltäytyi.',
-    );
-    return 'Holvi on poistettu tältä laitteelta. $_temp0 Se, mitä siitä on jäljellä verkossa, pysyy salattuna: vain sen avain avaa sen.';
+  String deletingVaultTitle(String name) {
+    return 'Poistetaan holvia \"$name\"';
   }
+
+  @override
+  String get deletingVaultRelays => 'Holvin releet';
+
+  @override
+  String get deletingMailboxSearch => 'Etsitään sen releitä';
+
+  @override
+  String get deletingVaultCleanup => 'Poistetaan tältä laitteelta';
+
+  @override
+  String get vanishWaiting => 'Odottaa vastausta';
+
+  @override
+  String get vanishAccepted => 'Pyyntö hyväksytty';
+
+  @override
+  String get vanishRefused => 'Pyyntö hylätty';
+
+  @override
+  String get vanishOutOfReach =>
+      'Ei tavoitettavissa, pyydetään myöhemmin uudelleen';
+
+  @override
+  String get deleteVaultDoneTitle => 'Holvi poistettu';
+
+  @override
+  String get deleteVaultDoneBody =>
+      'Holvi on poistettu tältä laitteelta, ja sen releitä pyydettiin poistamaan se. Se, mitä siitä on jäljellä verkossa, pysyy salattuna: vain sen avain avaa sen.';
+
+  @override
+  String get deleteVaultFailed => 'Holvia ei voitu poistaa pysyvästi.';
 
   @override
   String get emailSettings => 'Sähköposti';

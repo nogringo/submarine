@@ -1557,21 +1557,40 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get deleteVaultFailed => 'Le coffre n\'a pas pu être supprimé.';
-
-  @override
-  String get deleteVaultRefusedTitle => 'Coffre supprimé';
-
-  @override
-  String deleteVaultRefusedBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Il a été demandé à ses relais de l\'effacer, et ceux ci-dessous ont refusé.',
-      one: 'Il a été demandé à ses relais de l\'effacer, et celui ci-dessous a refusé.',
-    );
-    return 'Le coffre est retiré de cet appareil. $_temp0 Ce qu\'il en reste en ligne est chiffré : seule sa clé l\'ouvre.';
+  String deletingVaultTitle(String name) {
+    return 'Suppression de \"$name\"';
   }
+
+  @override
+  String get deletingVaultRelays => 'Relais du coffre';
+
+  @override
+  String get deletingMailboxSearch => 'Recherche de ses relais';
+
+  @override
+  String get deletingVaultCleanup => 'Retrait de cet appareil';
+
+  @override
+  String get vanishWaiting => 'En attente de sa réponse';
+
+  @override
+  String get vanishAccepted => 'Demande acceptée';
+
+  @override
+  String get vanishRefused => 'Demande refusée';
+
+  @override
+  String get vanishOutOfReach => 'Injoignable, redemandé plus tard';
+
+  @override
+  String get deleteVaultDoneTitle => 'Coffre supprimé';
+
+  @override
+  String get deleteVaultDoneBody =>
+      'Le coffre est retiré de cet appareil et il a été demandé à ses relais de l\'effacer. Ce qu\'il en reste en ligne est chiffré : seule sa clé l\'ouvre.';
+
+  @override
+  String get deleteVaultFailed => 'Le coffre n\'a pas pu être supprimé.';
 
   @override
   String get emailSettings => 'E-mail';

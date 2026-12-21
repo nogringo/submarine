@@ -1538,21 +1538,40 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get deleteVaultFailed => 'The vault could not be deleted.';
-
-  @override
-  String get deleteVaultRefusedTitle => 'Vault deleted';
-
-  @override
-  String deleteVaultRefusedBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Its relays were asked to erase it, and those below refused.',
-      one: 'Its relays were asked to erase it, and the one below refused.',
-    );
-    return 'The vault is removed from this device. $_temp0 What is left of it online stays encrypted: only its key opens it.';
+  String deletingVaultTitle(String name) {
+    return 'Deleting \"$name\"';
   }
+
+  @override
+  String get deletingVaultRelays => 'Relays of the vault';
+
+  @override
+  String get deletingMailboxSearch => 'Looking for its relays';
+
+  @override
+  String get deletingVaultCleanup => 'Removing it from this device';
+
+  @override
+  String get vanishWaiting => 'Waiting for an answer';
+
+  @override
+  String get vanishAccepted => 'Request accepted';
+
+  @override
+  String get vanishRefused => 'Request refused';
+
+  @override
+  String get vanishOutOfReach => 'Out of reach, asked again later';
+
+  @override
+  String get deleteVaultDoneTitle => 'Vault deleted';
+
+  @override
+  String get deleteVaultDoneBody =>
+      'The vault is removed from this device and its relays were asked to erase it. What is left of it online stays encrypted: only its key opens it.';
+
+  @override
+  String get deleteVaultFailed => 'The vault could not be deleted.';
 
   @override
   String get emailSettings => 'Email';

@@ -206,6 +206,7 @@ Future<Map<String, LeftOutRelay>> deleteMailbox(
   Ndk ndk,
   String key, {
   List<String> indexers = defaultIndexerRelays,
+  void Function(VanishProgress progress)? onProgress,
 }) async {
   final signer = ndk.config.eventSignerFactory.create(
     privateKey: Nip19.decode(key),
@@ -215,7 +216,7 @@ Future<Map<String, LeftOutRelay>> deleteMailbox(
       ndk: ndk,
       signer: signer,
       indexers: indexers,
-    ).deleteAll();
+    ).deleteAll(onProgress: onProgress);
   } finally {
     await signer.dispose();
   }
@@ -452,15 +453,19 @@ class Mailbox {
   /// and its lists (NIP-62, NIP-59), from the relays [fetchRelays] finds, and
   /// gives [indexers] an empty NIP-65 list.
   ///
-  /// Drops its messages from the ndk cache, and returns once the relays
-  /// answered, with those that did not accept and why.
-  Future<Map<String, LeftOutRelay>> deleteAll() async {
+  /// [onProgress] gets where the request stands on each relay once it is
+  /// sent, then at each answer. Drops its messages from the ndk cache, and
+  /// returns once the relays answered, with those that did not accept and why.
+  Future<Map<String, LeftOutRelay>> deleteAll({
+    void Function(VanishProgress progress)? onProgress,
+  }) async {
     final leftOut = await requestToVanish(
       ndk,
       signer,
       relays: await fetchRelays(),
       indexers: indexers,
       auth: AuthPolicy.allow(_account),
+      onProgress: onProgress,
     );
     await ndk.config.cache.removeEvents(
       kinds: [GiftWrap.kGiftWrapEventkind],

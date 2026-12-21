@@ -1502,20 +1502,40 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get deleteVaultFailed => '无法永久删除密码库。';
-
-  @override
-  String get deleteVaultRefusedTitle => '密码库已删除';
-
-  @override
-  String deleteVaultRefusedBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '已请求相关中继将其清除，但以下中继拒绝了请求。',
-    );
-    return '密码库已从此设备移除。$_temp0线上残留的内容仍处于加密状态：只有它的密钥才能打开。';
+  String deletingVaultTitle(String name) {
+    return '正在删除\"$name\"';
   }
+
+  @override
+  String get deletingVaultRelays => '密码库的中继';
+
+  @override
+  String get deletingMailboxSearch => '正在查找其中继';
+
+  @override
+  String get deletingVaultCleanup => '正在从此设备移除';
+
+  @override
+  String get vanishWaiting => '等待回应';
+
+  @override
+  String get vanishAccepted => '已接受请求';
+
+  @override
+  String get vanishRefused => '已拒绝请求';
+
+  @override
+  String get vanishOutOfReach => '无法连接，稍后将再次请求';
+
+  @override
+  String get deleteVaultDoneTitle => '密码库已删除';
+
+  @override
+  String get deleteVaultDoneBody =>
+      '密码库已从此设备移除，并已请求相关中继将其清除。线上残留的内容仍处于加密状态：只有它的密钥才能打开。';
+
+  @override
+  String get deleteVaultFailed => '无法永久删除密码库。';
 
   @override
   String get emailSettings => '邮件';

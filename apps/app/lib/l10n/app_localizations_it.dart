@@ -1555,21 +1555,40 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get deleteVaultFailed => 'Impossibile eliminare la cassaforte.';
-
-  @override
-  String get deleteVaultRefusedTitle => 'Cassaforte eliminata';
-
-  @override
-  String deleteVaultRefusedBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Ai suoi relay è stato chiesto di cancellarla, e quelli qui sotto hanno rifiutato.',
-      one: 'Ai suoi relay è stato chiesto di cancellarla, e quello qui sotto ha rifiutato.',
-    );
-    return 'La cassaforte è stata rimossa da questo dispositivo. $_temp0 Ciò che ne resta online rimane cifrato: solo la sua chiave lo apre.';
+  String deletingVaultTitle(String name) {
+    return 'Eliminazione di \"$name\"';
   }
+
+  @override
+  String get deletingVaultRelays => 'Relay della cassaforte';
+
+  @override
+  String get deletingMailboxSearch => 'Ricerca dei suoi relay';
+
+  @override
+  String get deletingVaultCleanup => 'Rimozione da questo dispositivo';
+
+  @override
+  String get vanishWaiting => 'In attesa di risposta';
+
+  @override
+  String get vanishAccepted => 'Richiesta accettata';
+
+  @override
+  String get vanishRefused => 'Richiesta rifiutata';
+
+  @override
+  String get vanishOutOfReach => 'Irraggiungibile, verrà richiesto più tardi';
+
+  @override
+  String get deleteVaultDoneTitle => 'Cassaforte eliminata';
+
+  @override
+  String get deleteVaultDoneBody =>
+      'La cassaforte è stata rimossa da questo dispositivo e ai suoi relay è stato chiesto di cancellarla. Ciò che ne resta online rimane cifrato: solo la sua chiave lo apre.';
+
+  @override
+  String get deleteVaultFailed => 'Impossibile eliminare la cassaforte.';
 
   @override
   String get emailSettings => 'Email';

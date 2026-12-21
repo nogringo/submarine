@@ -2639,23 +2639,71 @@ abstract class AppLocalizations {
   /// **'Type \"{name}\" to confirm'**
   String deleteVaultNameLabel(String name);
 
-  /// Error under the row deleting the vault, when the signer refused or this device could not save its vaults.
+  /// Title of the dialog that shows a vault's deletion as it goes. It stays open until the deletion ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting \"{name}\"'**
+  String deletingVaultTitle(String name);
+
+  /// Heading, in that dialog, of the relays asked to erase the vault, each with where its answer stands.
+  ///
+  /// In en, this message translates to:
+  /// **'Relays of the vault'**
+  String get deletingVaultRelays;
+
+  /// In that dialog, under an email address deleted with the vault, while its relays are not known yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for its relays'**
+  String get deletingMailboxSearch;
+
+  /// In that dialog, once every relay answered, while the vault is removed from this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing it from this device'**
+  String get deletingVaultCleanup;
+
+  /// Under a relay in that dialog: it has yet to answer the request to erase.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for an answer'**
+  String get vanishWaiting;
+
+  /// Under a relay in that dialog: it accepted the request to erase. Some relays accept without erasing anything: do not say that it erased.
+  ///
+  /// In en, this message translates to:
+  /// **'Request accepted'**
+  String get vanishAccepted;
+
+  /// Under a relay in that dialog: it refused the request to erase. Its reason follows, untranslated.
+  ///
+  /// In en, this message translates to:
+  /// **'Request refused'**
+  String get vanishRefused;
+
+  /// Under a relay in that dialog: it could not be reached or did not answer in time. The app asks it again later, after a restart too.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of reach, asked again later'**
+  String get vanishOutOfReach;
+
+  /// Title of that dialog once the vault is deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault deleted'**
+  String get deleteVaultDoneTitle;
+
+  /// Body of that dialog once the vault is deleted, above the relays and what each answered. Some relays accept without erasing anything: do not say that they did.
+  ///
+  /// In en, this message translates to:
+  /// **'The vault is removed from this device and its relays were asked to erase it. What is left of it online stays encrypted: only its key opens it.'**
+  String get deleteVaultDoneBody;
+
+  /// Error in that dialog, when the signer refused or this device could not save its vaults.
   ///
   /// In en, this message translates to:
   /// **'The vault could not be deleted.'**
   String get deleteVaultFailed;
-
-  /// Title of the dialog shown once a vault is deleted for good, when relays refused to erase it.
-  ///
-  /// In en, this message translates to:
-  /// **'Vault deleted'**
-  String get deleteVaultRefusedTitle;
-
-  /// Body of that dialog. Under it, the count relays that refused, each with why, untranslated. Others may have accepted without erasing anything: do not say that they did.
-  ///
-  /// In en, this message translates to:
-  /// **'The vault is removed from this device. {count, plural, =1{Its relays were asked to erase it, and the one below refused.} other{Its relays were asked to erase it, and those below refused.}} What is left of it online stays encrypted: only its key opens it.'**
-  String deleteVaultRefusedBody(int count);
 
   /// Section of the settings about the email addresses the app gives items.
   ///

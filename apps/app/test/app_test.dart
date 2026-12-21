@@ -3198,13 +3198,78 @@ void main() {
 
     expect(find.byTooltip('Personal'), findsNothing);
     expect(inDialog(refusing.url), findsOneWidget);
-    expect(find.textContaining('the one below refused'), findsOneWidget);
+    expect(inDialog('Request refused'), findsOneWidget);
     expect(inDialog('blocked: kind 62 not allowed'), findsOneWidget);
-    expect(inDialog(erasing.url), findsNothing);
+    expect(inDialog(erasing.url), findsOneWidget);
+    expect(inDialog('Request accepted'), findsOneWidget);
     await tester.tap(inDialog('Close'));
     await settle(tester);
     expect(find.byType(Dialog), findsNothing);
     expect(find.text('All vaults'), findsWidgets);
+    await close(tester);
+  });
+
+  testWidgets('keeps a vault whose deletion is cancelled at the signer', (
+    tester,
+  ) async {
+    setScreen(tester, const Size(1280, 800));
+    final relay = _EmptyRelay();
+    await startRelays(tester, [relay]);
+    final signerApp = FakeSignerApp(tester);
+    await open(
+      tester,
+      signer: SignerAppLogin(
+        signerApp.signer.getPublicKey(),
+        package: 'com.greenart7c3.nostrsigner',
+      ),
+      relays: [relay.url],
+    );
+    await tester.pumpWidget(
+      SubmarineApp(
+        vaults: vaults,
+        lock: lock,
+        appearance: appearance,
+        clipboard: clipboard,
+        screenCapture: screenCapture,
+        mail: mail,
+      ),
+    );
+    await settle(tester);
+    await tester.tap(find.byTooltip('Signed'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Vault settings'));
+    await settle(tester);
+    final delete = find.widgetWithText(OutlinedButton, 'Delete');
+    await tester.ensureVisible(delete);
+    await settle(tester);
+    await tester.tap(delete);
+    await settle(tester);
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.byType(TextField),
+      ),
+      'Signed',
+    );
+    await settle(tester);
+    signerApp.hold = Completer();
+
+    await tapUntil(
+      tester,
+      find.widgetWithText(FilledButton, 'Delete'),
+      () => inDialog('1 request waits for your signer').evaluate().isNotEmpty,
+    );
+
+    expect(inDialog('Deleting "Signed"'), findsOneWidget);
+    final closeButton = find.widgetWithText(FilledButton, 'Close');
+    expect(tester.widget<FilledButton>(closeButton).onPressed, isNull);
+    await write(tester, inDialog('Cancel'));
+
+    expect(find.byType(Dialog), findsNothing);
+    expect([for (final vault in vaults.all) vault.name], ['Signed']);
+    expect([
+      for (final event in relay.received) event['kind'],
+    ], isNot(contains(62)));
     await close(tester);
   });
 
@@ -3328,8 +3393,14 @@ void main() {
     await tapUntil(
       tester,
       confirm,
-      () => find.text('All vaults').evaluate().isNotEmpty,
+      () => find.text('Vault deleted').evaluate().isNotEmpty,
     );
+    expect(inDialog('Relays of the vault'), findsOneWidget);
+    expect(inDialog(mailbox.address), findsOneWidget);
+    expect(inDialog('Request accepted'), findsNWidgets(2));
+    await tester.tap(inDialog('Close'));
+    await settle(tester);
+    expect(find.text('All vaults'), findsWidgets);
     expect(find.byTooltip('Personal'), findsNothing);
     expect([for (final vault in vaults.all) vault.name], ['Family']);
     expect(

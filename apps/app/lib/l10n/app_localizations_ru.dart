@@ -1582,22 +1582,40 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get deleteVaultFailed => 'Не удалось окончательно удалить хранилище.';
-
-  @override
-  String get deleteVaultRefusedTitle => 'Хранилище удалено';
-
-  @override
-  String deleteVaultRefusedBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'Его реле получили запрос стереть его, и указанные ниже отказались.',
-      one: 'Его реле получили запрос стереть его, и указанное ниже отказалось.',
-    );
-    return 'Хранилище удалено с этого устройства. $_temp0 То, что осталось от него в сети, зашифровано: открыть это может только его ключ.';
+  String deletingVaultTitle(String name) {
+    return 'Удаление \"$name\"';
   }
+
+  @override
+  String get deletingVaultRelays => 'Реле хранилища';
+
+  @override
+  String get deletingMailboxSearch => 'Поиск его реле';
+
+  @override
+  String get deletingVaultCleanup => 'Удаление с этого устройства';
+
+  @override
+  String get vanishWaiting => 'Ожидание ответа';
+
+  @override
+  String get vanishAccepted => 'Запрос принят';
+
+  @override
+  String get vanishRefused => 'Запрос отклонён';
+
+  @override
+  String get vanishOutOfReach => 'Недоступно, запрос будет повторён позже';
+
+  @override
+  String get deleteVaultDoneTitle => 'Хранилище удалено';
+
+  @override
+  String get deleteVaultDoneBody =>
+      'Хранилище удалено с этого устройства, а его реле получили запрос стереть его. То, что осталось от него в сети, зашифровано: открыть это может только его ключ.';
+
+  @override
+  String get deleteVaultFailed => 'Не удалось окончательно удалить хранилище.';
 
   @override
   String get emailSettings => 'Почта';

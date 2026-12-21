@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ndk/entities.dart' show RelayConnectivity;
 import 'package:ndk/ndk.dart' show Nip19, SignerRequestCancelledException;
 import 'package:ndk/shared/helpers/relay_helper.dart';
 import 'package:nostr_passwords/nostr_passwords.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../context.dart';
 import '../items/field_tile.dart';
@@ -16,10 +19,12 @@ import '../vaults/vaults.dart';
 import '../widgets/address_list.dart';
 import '../widgets/context_menus.dart';
 import '../widgets/copy_button.dart';
+import '../widgets/dialog_buttons.dart';
 import '../widgets/encrypt_vault_key_dialog.dart';
 import '../widgets/selectable_area.dart';
 import '../widgets/settings_tile.dart';
 import '../widgets/spinning_icon.dart';
+import '../widgets/spoken_status.dart';
 import '../widgets/sync_status.dart';
 import '../widgets/vault_avatar.dart';
 import '../widgets/vault_color_picker.dart';
@@ -677,73 +682,40 @@ Future<bool> _confirmRemove(BuildContext context, VaultController vault) async {
   return remove ?? false;
 }
 
-class _DeleteTile extends StatefulWidget {
+class _DeleteTile extends StatelessWidget {
   const _DeleteTile({required this.vault});
 
   final VaultController vault;
 
-  @override
-  State<_DeleteTile> createState() => _DeleteTileState();
-}
-
-class _DeleteTileState extends State<_DeleteTile> {
-  var _deleting = false;
-  String? _error;
-
-  Future<void> _delete() async {
-    final l10n = context.l10n;
+  Future<void> _delete(BuildContext context) async {
     final vaults = Vaults.of(context);
-    // These settings leave the tree with the vault, before the deletion ends.
-    final router = GoRouter.of(context);
+    final mailboxes = vaults.mailboxesOfVault(vault);
     final withMailboxes = await showDialog<bool>(
       context: context,
-      builder: (context) => _DeleteVaultDialog(
-        vault: widget.vault,
-        mailboxes: vaults.mailboxKeysOf(widget.vault).length,
-      ),
+      builder: (context) =>
+          _DeleteVaultDialog(vault: vault, mailboxes: mailboxes.length),
     );
-    if (withMailboxes == null || !mounted) return;
-    setState(() {
-      _deleting = true;
-      _error = null;
-    });
-    var refused = const <String, String>{};
-    try {
-      refused = await vaults.delete(widget.vault, withMailboxes: withMailboxes);
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _deleting = false;
-          _error = l10n.deleteVaultFailed;
-        });
-        return;
-      }
-    }
-    router.go(vaultPath(allVaultsId));
-    if (refused.isEmpty) return;
-    // A dialog opened over these settings would leave with them.
-    await WidgetsBinding.instance.endOfFrame;
-    final navigator = router.routerDelegate.navigatorKey.currentContext;
-    if (navigator == null || !navigator.mounted) return;
+    if (withMailboxes == null || !context.mounted) return;
     await showDialog<void>(
-      context: navigator,
-      builder: (context) => _DeletionRefusedDialog(relays: refused),
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => _DeletingDialog(
+        vaults: vaults,
+        vault: vault,
+        mailboxes: withMailboxes ? mailboxes : const {},
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final palette = context.palette;
-    final error = _error;
     return SettingsTile(
       title: Text(l10n.deleteVault),
-      subtitle: error != null
-          ? Text(error, style: TextStyle(color: palette.danger))
-          : Text(l10n.deleteVaultDescription),
+      subtitle: Text(l10n.deleteVaultDescription),
       trailing: OutlinedButton(
-        onPressed: _deleting ? null : _delete,
-        style: OutlinedButton.styleFrom(foregroundColor: palette.danger)
+        onPressed: () => _delete(context),
+        style: OutlinedButton.styleFrom(foregroundColor: context.palette.danger)
             .merge(settingsButtonStyle),
         child: Text(l10n.delete),
       ),
@@ -846,51 +818,361 @@ class _DeleteVaultDialogState extends State<_DeleteVaultDialog> {
   }
 }
 
-/// Tells the [relays] that refused to delete a vault, each with why.
-class _DeletionRefusedDialog extends StatelessWidget {
-  const _DeletionRefusedDialog({required this.relays});
+/// Deletes [vault] for good, with the [mailboxes] of its items, the address
+/// of each by its key, and shows where the requests stand on each relay. Holds
+/// the app until the deletion ends, then goes to every vault once closed.
+class _DeletingDialog extends StatefulWidget {
+  const _DeletingDialog({
+    required this.vaults,
+    required this.vault,
+    required this.mailboxes,
+  });
 
-  final Map<String, String> relays;
+  final Vaults vaults;
+  final VaultController vault;
+  final Map<String, String> mailboxes;
+
+  @override
+  State<_DeletingDialog> createState() => _DeletingDialogState();
+}
+
+class _DeletingDialogState extends State<_DeletingDialog> {
+  /// Null until the request of the vault is sent.
+  VanishProgress? _relays;
+
+  /// By the key of each mailbox, once its request is sent.
+  final _mailboxRelays = <String, VanishProgress>{};
+  var _finished = false;
+  var _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_delete());
+  }
+
+  Future<void> _delete() async {
+    try {
+      await widget.vaults.delete(
+        widget.vault,
+        mailboxes: widget.mailboxes.keys,
+        onProgress: (relays) {
+          if (mounted) setState(() => _relays = relays);
+        },
+        onMailboxProgress: (key, relays) {
+          if (mounted) setState(() => _mailboxRelays[key] = relays);
+        },
+      );
+    } on SignerRequestCancelledException {
+      // Nothing was sent: the signer signs before anything goes out.
+      if (mounted) Navigator.pop(context);
+      return;
+    } catch (_) {
+      _failed = true;
+    }
+    if (mounted) setState(() => _finished = true);
+  }
+
+  /// Whether every relay answered, while the vault leaves this device.
+  bool get _answered =>
+      [
+        _relays,
+        for (final key in widget.mailboxes.keys) _mailboxRelays[key],
+      ].every(
+        (relays) =>
+            relays != null &&
+            relays.values.every(
+              (relay) => relay.status != VanishStatus.waiting,
+            ),
+      );
+
+  void _close() {
+    final router = GoRouter.of(context);
+    final gone = widget.vaults.byPubkey(widget.vault.pubkey) == null;
+    Navigator.pop(context);
+    if (gone) router.go(vaultPath(allVaultsId));
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final palette = context.palette;
-    return AlertDialog(
-      // 440 inside, as the other dialogs.
-      constraints: const BoxConstraints(minWidth: 280, maxWidth: 488),
-      title: Text(l10n.deleteVaultRefusedTitle),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 12,
-          children: [
-            Text(l10n.deleteVaultRefusedBody(relays.length)),
-            for (final MapEntry(key: url, value: reason) in relays.entries)
-              MergeSemantics(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      addressHost(url),
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+    final finished = _finished;
+    final failed = _failed;
+    final mailboxes = [
+      for (final MapEntry(:key, value: address) in widget.mailboxes.entries)
+        (address: address, relays: _mailboxRelays[key]),
+    ];
+    return PopScope(
+      canPop: finished,
+      child: Dialog(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SpokenStatus(
+                  message: !finished
+                      ? null
+                      : failed
+                      ? l10n.deleteVaultFailed
+                      : l10n.deleteVaultDoneTitle,
+                  child: Text(
+                    finished && !failed
+                        ? l10n.deleteVaultDoneTitle
+                        : l10n.deletingVaultTitle(widget.vault.name),
+                    style: Theme.of(context).dialogTheme.titleTextStyle,
+                  ),
+                ),
+                if (failed) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    l10n.deleteVaultFailed,
+                    style: TextStyle(color: palette.danger),
+                  ),
+                ] else if (finished) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    l10n.deleteVaultDoneBody,
+                    style: TextStyle(color: palette.muted),
+                  ),
+                ],
+                if (!finished) _SignerWait(vault: widget.vault),
+                if (!failed || _relays != null)
+                  _VanishRelays(
+                    title: l10n.deletingVaultRelays,
+                    relays: _relays,
+                  ),
+                for (final (:address, :relays) in mailboxes)
+                  if (!failed || relays != null)
+                    _VanishRelays(
+                      title: address,
+                      relays: relays,
+                      pending: l10n.deletingMailboxSearch,
                     ),
-                    Text(reason, style: TextStyle(color: palette.muted)),
+                if (!finished && _answered) ...[
+                  const SizedBox(height: 16),
+                  _VanishStep(
+                    icon: const _SmallProgress(),
+                    text: Text(l10n.deletingVaultCleanup),
+                  ),
+                ],
+                const SizedBox(height: 24),
+                DialogButtons(
+                  children: [
+                    FilledButton(
+                      onPressed: finished ? _close : null,
+                      child: Text(l10n.close),
+                    ),
                   ],
                 ),
-              ),
-          ],
+              ],
+            ),
+          ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.close),
-        ),
-      ],
     );
   }
+}
+
+/// What the signer of [vault] waits on the user for, while it does: under the
+/// deletion, the app has no other way to it.
+class _SignerWait extends StatelessWidget {
+  const _SignerWait({required this.vault});
+
+  final VaultController vault;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: vault,
+    builder: (context, _) {
+      if (!vault.waitingForSigner) return const SizedBox.shrink();
+      final l10n = context.l10n;
+      final palette = context.palette;
+      final waiting = l10n.signerWaiting(vault.signerRequests.length);
+      final url = vault.approvalUrl;
+      return SpokenStatus(
+        message: waiting,
+        child: Padding(
+          padding: const EdgeInsets.only(top: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: [
+              _VanishStep(
+                icon: Icon(
+                  Icons.pending_actions_rounded,
+                  size: 20,
+                  color: palette.signal,
+                ),
+                text: Text(
+                  waiting,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+              if (url != null)
+                Text(
+                  l10n.bunkerApproval,
+                  style: TextStyle(color: palette.muted),
+                ),
+              Wrap(
+                spacing: 8,
+                children: [
+                  if (url != null)
+                    TextButton(
+                      onPressed: () => launchUrl(
+                        Uri.parse(url),
+                        mode: LaunchMode.externalApplication,
+                      ),
+                      child: Text(l10n.openApprovalPage),
+                    ),
+                  TextButton(
+                    onPressed: () =>
+                        vault.cancelSignerRequests(vault.signerRequests),
+                    child: Text(l10n.cancel),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// The relays a request to vanish goes to, under [title], each with where it
+/// stands. Null [relays] until it is sent, [pending] telling what happens
+/// meanwhile.
+class _VanishRelays extends StatelessWidget {
+  const _VanishRelays({
+    required this.title,
+    required this.relays,
+    this.pending,
+  });
+
+  final String title;
+  final VanishProgress? relays;
+  final String? pending;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final palette = context.palette;
+    final relays = this.relays;
+    final pending = this.pending;
+    return Padding(
+      padding: const EdgeInsets.only(top: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: palette.muted,
+              ),
+            ),
+          ),
+          if (relays == null)
+            _VanishStep(
+              icon: const _SmallProgress(),
+              text: Text(pending ?? l10n.vanishWaiting),
+            )
+          else
+            for (final MapEntry(key: url, value: (:status, :reason))
+                in relays.entries)
+              MergeSemantics(
+                child: _VanishStep(
+                  icon: switch (status) {
+                    VanishStatus.waiting => const _SmallProgress(),
+                    VanishStatus.accepted => const Icon(
+                      Icons.check_circle_outline_rounded,
+                      size: 20,
+                    ),
+                    VanishStatus.refused => Icon(
+                      Icons.block_rounded,
+                      size: 20,
+                      color: palette.danger,
+                    ),
+                    VanishStatus.outOfReach => Icon(
+                      Icons.cloud_off_rounded,
+                      size: 20,
+                      color: palette.muted,
+                    ),
+                  },
+                  text: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        addressHost(url),
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      Text(
+                        switch (status) {
+                          VanishStatus.waiting => l10n.vanishWaiting,
+                          VanishStatus.accepted => l10n.vanishAccepted,
+                          VanishStatus.refused => l10n.vanishRefused,
+                          VanishStatus.outOfReach => l10n.vanishOutOfReach,
+                        },
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: status == VanishStatus.refused
+                              ? palette.danger
+                              : palette.muted,
+                        ),
+                      ),
+                      if (status == VanishStatus.refused && reason.isNotEmpty)
+                        Text(
+                          reason,
+                          style: TextStyle(fontSize: 13, color: palette.muted),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A step of the deletion: [text] after an [icon] telling where it stands.
+class _VanishStep extends StatelessWidget {
+  const _VanishStep({required this.icon, required this.text});
+
+  final Widget icon;
+  final Widget text;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 12,
+    children: [
+      SizedBox.square(dimension: 20, child: Center(child: icon)),
+      Expanded(child: text),
+    ],
+  );
+}
+
+class _SmallProgress extends StatelessWidget {
+  const _SmallProgress();
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 16,
+    child: CircularProgressIndicator(
+      strokeWidth: 2,
+      color: context.palette.muted,
+    ),
+  );
 }
 
 /// Rebuilds with whether this device is connected to each relay of [vault].

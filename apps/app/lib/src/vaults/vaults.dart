@@ -208,50 +208,48 @@ class Vaults extends ChangeNotifier {
     await vault.vault.signer.dispose();
   }
 
-  /// The keys of the mailboxes the items of [vault] hold, the trash included.
-  Set<String> mailboxKeysOf(VaultController vault) => {
+  /// The mailboxes the items of [vault] hold, the trash included: the address
+  /// of each, by its key.
+  Map<String, String> mailboxesOfVault(VaultController vault) => {
     for (final item in vault.items)
-      for (final (:key, address: _) in mailboxesOf(
+      for (final (:key, :address) in mailboxesOf(
         item.cipher,
         signerFactory: ndk.config.eventSignerFactory,
       ))
-        key,
+        key: address,
   };
 
   /// Deletes [vault] for good on its relays, then removes it from this device.
-  /// Other devices keep their copy. [withMailboxes] deletes the mailboxes of
-  /// its items too, see [mailboxKeysOf]. Returns the relays that refused, with
-  /// why.
-  Future<Map<String, String>> delete(
+  /// Other devices keep their copy. The [mailboxes] of its items, by their
+  /// key, see [mailboxesOfVault], are deleted along once the vault's request
+  /// is sent. [onProgress] and [onMailboxProgress] get where the requests
+  /// stand on each relay.
+  Future<void> delete(
     VaultController vault, {
-    bool withMailboxes = false,
+    Iterable<String> mailboxes = const [],
+    void Function(VanishProgress progress)? onProgress,
+    void Function(String key, VanishProgress progress)? onMailboxProgress,
   }) async {
-    final keys = withMailboxes ? mailboxKeysOf(vault) : const <String>{};
-    final leftOut = [
-      await vault.vault.delete(),
-      ...await Future.wait(keys.map(_deleteMailbox)),
-    ];
-    await remove(vault);
-    return {
-      for (final relays in leftOut)
-        for (final MapEntry(key: relay, :value) in relays.entries)
-          if (value.refused) relay: value.reason,
-    };
-  }
-
-  Future<Map<String, LeftOutRelay>> _deleteMailbox(String key) async {
-    final signer = ndk.config.eventSignerFactory.create(
-      privateKey: Nip19.decode(key),
+    final sent = Completer<void>();
+    final deletion = vault.vault.delete(
+      onProgress: (progress) {
+        if (!sent.isCompleted) sent.complete();
+        onProgress?.call(progress);
+      },
     );
-    try {
-      return await Mailbox(
-        ndk: ndk,
-        signer: signer,
-        indexers: indexers,
-      ).deleteAll();
-    } finally {
-      await signer.dispose();
-    }
+    // Not before: a refusal of the signer would delete the mailboxes alone.
+    await Future.any([sent.future, deletion]);
+    await Future.wait([
+      deletion,
+      for (final key in mailboxes)
+        deleteMailbox(
+          ndk,
+          key,
+          indexers: indexers,
+          onProgress: (progress) => onMailboxProgress?.call(key, progress),
+        ),
+    ]);
+    await remove(vault);
   }
 
   /// Whether the key of [vault]'s cache is sealed for its signer, which then

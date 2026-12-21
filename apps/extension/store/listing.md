@@ -33,13 +33,25 @@ No independent firm has audited Submarine's security yet. Until one does, keep y
 
 ### What's new, Chrome only
 
-The Chrome Web Store has no field for release notes: these end its description, replaced at each version. Firefox Add-ons has a field for them.
+The Chrome Web Store has no field for release notes: these end its description, replaced at each version.
 
 ```text
 New in 0.3.0, security fixes:
 
 - Opening a large email no longer lets its sender know when you read it, nor your IP address.
 - A login saved for a secure address (https://) is no longer suggested or filled on the insecure version of the site (http://).
+- A login saved for a mobile app no longer shows up on an unrelated website with a similar name.
+```
+
+### Release notes, Firefox only
+
+For the "Release notes" field of the version in Firefox Add-ons, replaced at each version.
+
+```text
+Security fixes:
+
+- Opening a large email no longer lets its sender know when you read it, nor your IP address.
+- A login saved for a secure address (https://) is no longer suggested or filled on the insecure version of the site (http://), where someone on your network could read your password.
 - A login saved for a mobile app no longer shows up on an unrelated website with a similar name.
 ```
 

@@ -254,6 +254,16 @@ Future<void> main() async {
   if ((await inbox.messages()).lastOrNull case final oldest?) {
     await inbox.delete(oldest);
   }
+  // Or after 5 seconds, for the user to undo it until then.
+  final deletions = UndoableDeletions(
+    inbox,
+    onSettled: () => print('Read the messages again'),
+  );
+  if (await inbox.messages() case [final newest, ...]) {
+    deletions.delete(newest);
+    deletions.undo(newest.wrapId);
+  }
+  await deletions.flush();
   await arrivals.cancel();
 
   // Bitwarden's JSON export, both ways, password protected or not.

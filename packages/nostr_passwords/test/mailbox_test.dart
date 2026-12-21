@@ -333,6 +333,71 @@ void main() {
       expect([for (final m in messages) (m as DirectMessage).text], ['Hello']);
     });
 
+    group('UndoableDeletions', () {
+      const delay = Duration(milliseconds: 50);
+      late Mailbox mailbox;
+      late MailMessage message;
+      late int settled;
+      late UndoableDeletions deletions;
+
+      setUp(() async {
+        await ndk.config.cache.saveEvent(
+          await _giftWrap(rumor(14, 'Hello'), sender, key),
+        );
+        mailbox = mailboxOf(ndk);
+        message = (await mailbox.messages()).single;
+        settled = 0;
+        deletions = UndoableDeletions(
+          mailbox,
+          delay: delay,
+          onSettled: () => settled++,
+        );
+      });
+
+      test('delete a message once the delay passed', () async {
+        deletions.delete(message);
+
+        expect(deletions.contains(message.wrapId), isTrue);
+        expect(await mailbox.messages(), [message]);
+        await _until(() => settled == 1);
+        expect(await mailbox.messages(), isEmpty);
+        // Until the messages are read again.
+        expect(deletions.contains(message.wrapId), isTrue);
+      });
+
+      test('keep a message undone in time', () async {
+        deletions.delete(message);
+        deletions.undo(message.wrapId);
+
+        expect(deletions.contains(message.wrapId), isFalse);
+        await Future<void>.delayed(delay * 2);
+        expect(settled, 0);
+        expect(await mailbox.messages(), [message]);
+      });
+
+      test('delete at once what waits when flushed', () async {
+        deletions.delete(message);
+        await deletions.flush();
+
+        expect(await mailbox.messages(), isEmpty);
+        await Future<void>.delayed(delay * 2);
+        expect(settled, 1);
+      });
+
+      test('give a message back when its deletion fails', () async {
+        deletions = UndoableDeletions(
+          _FailingMailbox(ndk: ndk, signer: key),
+          onSettled: () => settled++,
+        );
+        deletions.delete(message);
+
+        await expectLater(deletions.flush(), throwsStateError);
+
+        expect(settled, 1);
+        expect(deletions.contains(message.wrapId), isFalse);
+      });
+    });
+
     group('on its relays', () {
       late MockRelay relay;
       late MockRelay inbox;
@@ -756,4 +821,11 @@ Future<void> _until(bool Function() condition) async {
   while (!condition()) {
     await Future<void>.delayed(const Duration(milliseconds: 10));
   }
+}
+
+class _FailingMailbox extends Mailbox {
+  _FailingMailbox({required super.ndk, required super.signer});
+
+  @override
+  Future<void> delete(MailMessage message) => throw StateError('disk full');
 }

@@ -2606,7 +2606,7 @@ abstract class AppLocalizations {
   /// Under that row.
   ///
   /// In en, this message translates to:
-  /// **'Erases the vault online and from this device.'**
+  /// **'Removes the vault from this device and asks its relays to erase it.'**
   String get deleteVaultDescription;
 
   /// Title of the dialog confirming that a vault is deleted for good.
@@ -2618,7 +2618,7 @@ abstract class AppLocalizations {
   /// Body of that dialog.
   ///
   /// In en, this message translates to:
-  /// **'Its items are erased online and from this device. Other devices where it is open keep their copy. This cannot be undone.'**
+  /// **'The vault is removed from this device, and its relays are asked to erase its items. Other devices where it is open keep their copy. This cannot be undone.'**
   String get deleteVaultBody;
 
   /// Checkbox of that dialog, shown when items of the vault have email addresses, that deletes those addresses too.
@@ -2630,7 +2630,7 @@ abstract class AppLocalizations {
   /// Under that checkbox.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Its messages are erased.} other{Their messages are erased.}}'**
+  /// **'{count, plural, =1{Its relays are asked to erase its messages.} other{Their relays are asked to erase their messages.}}'**
   String deleteVaultMailboxesDescription(int count);
 
   /// Label of the field of that dialog where the user types the vault's name to enable its Delete button.
@@ -2645,17 +2645,17 @@ abstract class AppLocalizations {
   /// **'The vault could not be deleted.'**
   String get deleteVaultFailed;
 
-  /// Title of the dialog shown once a vault is deleted for good, when relays refused to erase it. Each is listed under it with why, untranslated.
+  /// Title of the dialog shown once a vault is deleted for good, when relays refused to erase it.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 relay refused the deletion} other{{count} relays refused the deletion}}'**
-  String deleteVaultRefusedTitle(int count);
+  /// **'Vault deleted'**
+  String get deleteVaultRefusedTitle;
 
-  /// Body of that dialog, above the relays.
+  /// Body of that dialog. Under it, the count relays that refused, each with why, untranslated. Others may have accepted without erasing anything: do not say that they did.
   ///
   /// In en, this message translates to:
-  /// **'The vault is removed from this device. What is left of it online stays encrypted: only its key opens it.'**
-  String get deleteVaultRefusedBody;
+  /// **'The vault is removed from this device. {count, plural, =1{Its relays were asked to erase it, and the one below refused.} other{Its relays were asked to erase it, and those below refused.}} What is left of it online stays encrypted: only its key opens it.'**
+  String deleteVaultRefusedBody(int count);
 
   /// Section of the settings about the email addresses the app gives items.
   ///

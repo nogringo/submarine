@@ -1513,7 +1513,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deleteVaultDescription =>
-      'Apaga o cofre online e deste dispositivo.';
+      'Remove o cofre deste dispositivo e pede aos seus relays que o apaguem.';
 
   @override
   String deleteVaultTitle(String name) {
@@ -1522,7 +1522,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deleteVaultBody =>
-      'Os seus itens serão apagados online e deste dispositivo. Os outros dispositivos onde está aberto mantêm a sua cópia. Esta ação não pode ser anulada.';
+      'O cofre será removido deste dispositivo e será pedido aos seus relays que apaguem os itens. Os outros dispositivos onde está aberto mantêm a sua cópia. Esta ação não pode ser anulada.';
 
   @override
   String deleteVaultMailboxes(int count) {
@@ -1540,7 +1540,7 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'As suas mensagens serão apagadas.',
+      other: 'Será pedido aos seus relays que apaguem as mensagens.',
     );
     return '$_temp0';
   }
@@ -1554,19 +1554,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get deleteVaultFailed => 'Não foi possível eliminar o cofre.';
 
   @override
-  String deleteVaultRefusedTitle(int count) {
+  String get deleteVaultRefusedTitle => 'Cofre eliminado';
+
+  @override
+  String deleteVaultRefusedBody(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count relays recusaram a eliminação',
-      one: '1 relay recusou a eliminação',
+      other: 'Foi pedido aos seus relays que o apagassem, e os indicados abaixo recusaram.',
+      one: 'Foi pedido aos seus relays que o apagassem, e o indicado abaixo recusou.',
     );
-    return '$_temp0';
+    return 'O cofre foi removido deste dispositivo. $_temp0 O que resta dele online continua encriptado: só a sua chave o abre.';
   }
-
-  @override
-  String get deleteVaultRefusedBody =>
-      'O cofre foi removido deste dispositivo. O que resta dele online continua encriptado: só a sua chave o abre.';
 
   @override
   String get emailSettings => 'E-mail';
@@ -3194,7 +3193,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get deleteVaultDescription =>
-      'Apaga o cofre online e deste dispositivo.';
+      'Remove o cofre deste dispositivo e pede aos relays dele que o apaguem.';
 
   @override
   String deleteVaultTitle(String name) {
@@ -3203,7 +3202,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get deleteVaultBody =>
-      'Os itens dele serão apagados online e deste dispositivo. Os outros dispositivos em que ele está aberto mantêm a cópia deles. Esta ação não pode ser desfeita.';
+      'O cofre será removido deste dispositivo, e os relays dele receberão um pedido para apagar os itens. Os outros dispositivos em que ele está aberto mantêm a cópia deles. Esta ação não pode ser desfeita.';
 
   @override
   String deleteVaultMailboxes(int count) {
@@ -3221,8 +3220,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'As mensagens deles serão apagadas.',
-      one: 'As mensagens dele serão apagadas.',
+      other: 'Os relays deles receberão um pedido para apagar as mensagens.',
+      one: 'Os relays dele receberão um pedido para apagar as mensagens.',
     );
     return '$_temp0';
   }
@@ -3236,19 +3235,18 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get deleteVaultFailed => 'Não foi possível excluir o cofre.';
 
   @override
-  String deleteVaultRefusedTitle(int count) {
+  String get deleteVaultRefusedTitle => 'Cofre excluído';
+
+  @override
+  String deleteVaultRefusedBody(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count relays recusaram a exclusão',
-      one: '1 relay recusou a exclusão',
+      other: 'Os relays dele receberam um pedido para apagá-lo, e os indicados abaixo recusaram.',
+      one: 'Os relays dele receberam um pedido para apagá-lo, e o indicado abaixo recusou.',
     );
-    return '$_temp0';
+    return 'O cofre foi removido deste dispositivo. $_temp0 O que resta dele online continua criptografado: só a chave dele abre.';
   }
-
-  @override
-  String get deleteVaultRefusedBody =>
-      'O cofre foi removido deste dispositivo. O que resta dele online continua criptografado: só a chave dele abre.';
 
   @override
   String get emailSettings => 'E-mail';

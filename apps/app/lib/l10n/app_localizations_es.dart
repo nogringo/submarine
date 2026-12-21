@@ -1513,7 +1513,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get deleteVaultDescription =>
-      'Borra la caja fuerte en línea y de este dispositivo.';
+      'Quita la caja fuerte de este dispositivo y pide a sus relays que la borren.';
 
   @override
   String deleteVaultTitle(String name) {
@@ -1522,7 +1522,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get deleteVaultBody =>
-      'Sus elementos se borrarán en línea y de este dispositivo. Los demás dispositivos donde está abierta conservan su copia. Esta acción no se puede deshacer.';
+      'La caja fuerte se quitará de este dispositivo y se pedirá a sus relays que borren sus elementos. Los demás dispositivos donde está abierta conservan su copia. Esta acción no se puede deshacer.';
 
   @override
   String deleteVaultMailboxes(int count) {
@@ -1540,7 +1540,7 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Sus mensajes se borrarán.',
+      other: 'Se pedirá a sus relays que borren sus mensajes.',
     );
     return '$_temp0';
   }
@@ -1554,19 +1554,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get deleteVaultFailed => 'No se pudo eliminar la caja fuerte.';
 
   @override
-  String deleteVaultRefusedTitle(int count) {
+  String get deleteVaultRefusedTitle => 'Caja fuerte eliminada';
+
+  @override
+  String deleteVaultRefusedBody(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count relays rechazaron la eliminación',
-      one: '1 relay rechazó la eliminación',
+      other: 'Se pidió a sus relays que la borraran, y los que aparecen abajo se negaron.',
+      one: 'Se pidió a sus relays que la borraran, y el que aparece abajo se negó.',
     );
-    return '$_temp0';
+    return 'La caja fuerte ya no está en este dispositivo. $_temp0 Lo que queda de ella en línea sigue cifrado: solo su clave lo abre.';
   }
-
-  @override
-  String get deleteVaultRefusedBody =>
-      'La caja fuerte ya no está en este dispositivo. Lo que queda de ella en línea sigue cifrado: solo su clave lo abre.';
 
   @override
   String get emailSettings => 'Correo electrónico';

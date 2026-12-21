@@ -1518,7 +1518,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get deleteVaultDescription =>
-      'Efface le coffre en ligne et de cet appareil.';
+      'Retire le coffre de cet appareil et demande à ses relais de l\'effacer.';
 
   @override
   String deleteVaultTitle(String name) {
@@ -1527,7 +1527,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get deleteVaultBody =>
-      'Ses éléments seront effacés en ligne et de cet appareil. Les autres appareils où il est ouvert gardent leur copie. Vous ne pourrez pas revenir en arrière.';
+      'Le coffre sera retiré de cet appareil, et il sera demandé à ses relais d\'effacer ses éléments. Les autres appareils où il est ouvert gardent leur copie. Vous ne pourrez pas revenir en arrière.';
 
   @override
   String deleteVaultMailboxes(int count) {
@@ -1545,8 +1545,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Leurs messages seront effacés.',
-      one: 'Ses messages seront effacés.',
+      other: 'Il sera demandé à leurs relais d\'effacer leurs messages.',
+      one: 'Il sera demandé à ses relais d\'effacer ses messages.',
     );
     return '$_temp0';
   }
@@ -1560,19 +1560,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deleteVaultFailed => 'Le coffre n\'a pas pu être supprimé.';
 
   @override
-  String deleteVaultRefusedTitle(int count) {
+  String get deleteVaultRefusedTitle => 'Coffre supprimé';
+
+  @override
+  String deleteVaultRefusedBody(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count relais ont refusé la suppression',
-      one: '1 relais a refusé la suppression',
+      other: 'Il a été demandé à ses relais de l\'effacer, et ceux ci-dessous ont refusé.',
+      one: 'Il a été demandé à ses relais de l\'effacer, et celui ci-dessous a refusé.',
     );
-    return '$_temp0';
+    return 'Le coffre est retiré de cet appareil. $_temp0 Ce qu\'il en reste en ligne est chiffré : seule sa clé l\'ouvre.';
   }
-
-  @override
-  String get deleteVaultRefusedBody =>
-      'Le coffre est supprimé de cet appareil. Ce qu\'il en reste en ligne est chiffré : seule sa clé l\'ouvre.';
 
   @override
   String get emailSettings => 'E-mail';

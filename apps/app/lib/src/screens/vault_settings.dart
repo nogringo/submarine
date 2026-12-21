@@ -859,14 +859,14 @@ class _DeletionRefusedDialog extends StatelessWidget {
     return AlertDialog(
       // 440 inside, as the other dialogs.
       constraints: const BoxConstraints(minWidth: 280, maxWidth: 488),
-      title: Text(l10n.deleteVaultRefusedTitle(relays.length)),
+      title: Text(l10n.deleteVaultRefusedTitle),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 12,
           children: [
-            Text(l10n.deleteVaultRefusedBody),
+            Text(l10n.deleteVaultRefusedBody(relays.length)),
             for (final MapEntry(key: url, value: reason) in relays.entries)
               MergeSemantics(
                 child: Column(
@@ -874,7 +874,7 @@ class _DeletionRefusedDialog extends StatelessWidget {
                   children: [
                     Text(
                       addressHost(url),
-                      style: const TextStyle(fontWeight: FontWeight.w500),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     Text(reason, style: TextStyle(color: palette.muted)),
                   ],

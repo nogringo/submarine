@@ -1870,7 +1870,7 @@
   "@deleteVault": {
     "description": "Row of the vault settings under the one removing it from this device, opening the dialog that deletes the vault for good, on its relays."
   },
-  "deleteVaultDescription": "Erases the vault online and from this device.",
+  "deleteVaultDescription": "Removes the vault from this device and asks its relays to erase it.",
   "@deleteVaultDescription": {
     "description": "Under that row."
   },
@@ -1883,7 +1883,7 @@
       }
     }
   },
-  "deleteVaultBody": "Its items are erased online and from this device. Other devices where it is open keep their copy. This cannot be undone.",
+  "deleteVaultBody": "The vault is removed from this device, and its relays are asked to erase its items. Other devices where it is open keep their copy. This cannot be undone.",
   "@deleteVaultBody": {
     "description": "Body of that dialog."
   },
@@ -1896,7 +1896,7 @@
       }
     }
   },
-  "deleteVaultMailboxesDescription": "{count, plural, =1{Its messages are erased.} other{Their messages are erased.}}",
+  "deleteVaultMailboxesDescription": "{count, plural, =1{Its relays are asked to erase its messages.} other{Their relays are asked to erase their messages.}}",
   "@deleteVaultMailboxesDescription": {
     "description": "Under that checkbox.",
     "placeholders": {
@@ -1918,18 +1918,18 @@
   "@deleteVaultFailed": {
     "description": "Error under the row deleting the vault, when the signer refused or this device could not save its vaults."
   },
-  "deleteVaultRefusedTitle": "{count, plural, =1{1 relay refused the deletion} other{{count} relays refused the deletion}}",
+  "deleteVaultRefusedTitle": "Vault deleted",
   "@deleteVaultRefusedTitle": {
-    "description": "Title of the dialog shown once a vault is deleted for good, when relays refused to erase it. Each is listed under it with why, untranslated.",
+    "description": "Title of the dialog shown once a vault is deleted for good, when relays refused to erase it."
+  },
+  "deleteVaultRefusedBody": "The vault is removed from this device. {count, plural, =1{Its relays were asked to erase it, and the one below refused.} other{Its relays were asked to erase it, and those below refused.}} What is left of it online stays encrypted: only its key opens it.",
+  "@deleteVaultRefusedBody": {
+    "description": "Body of that dialog. Under it, the count relays that refused, each with why, untranslated. Others may have accepted without erasing anything: do not say that they did.",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
-  },
-  "deleteVaultRefusedBody": "The vault is removed from this device. What is left of it online stays encrypted: only its key opens it.",
-  "@deleteVaultRefusedBody": {
-    "description": "Body of that dialog, above the relays."
   },
   "emailSettings": "Email",
   "@emailSettings": {

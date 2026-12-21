@@ -1541,7 +1541,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get deleteVaultDescription =>
-      'Стирает хранилище в сети и с этого устройства.';
+      'Удаляет хранилище с этого устройства и просит его реле стереть данные.';
 
   @override
   String deleteVaultTitle(String name) {
@@ -1550,7 +1550,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get deleteVaultBody =>
-      'Его элементы будут стёрты в сети и с этого устройства. Другие устройства, где оно открыто, сохранят свою копию. Это действие нельзя отменить.';
+      'Хранилище будет удалено с этого устройства, а его реле получат запрос стереть его элементы. Другие устройства, где оно открыто, сохранят свою копию. Это действие нельзя отменить.';
 
   @override
   String deleteVaultMailboxes(int count) {
@@ -1570,8 +1570,8 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Их сообщения будут стёрты.',
-      one: 'Его сообщения будут стёрты.',
+      other: 'Их реле получат запрос стереть их сообщения.',
+      one: 'Его реле получат запрос стереть его сообщения.',
     );
     return '$_temp0';
   }
@@ -1585,21 +1585,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get deleteVaultFailed => 'Не удалось окончательно удалить хранилище.';
 
   @override
-  String deleteVaultRefusedTitle(int count) {
+  String get deleteVaultRefusedTitle => 'Хранилище удалено';
+
+  @override
+  String deleteVaultRefusedBody(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count реле отклонили удаление',
-      many: '$count реле отклонили удаление',
-      few: '$count реле отклонили удаление',
-      one: '$count реле отклонило удаление',
+      other:
+          'Его реле получили запрос стереть его, и указанные ниже отказались.',
+      one: 'Его реле получили запрос стереть его, и указанное ниже отказалось.',
     );
-    return '$_temp0';
+    return 'Хранилище удалено с этого устройства. $_temp0 То, что осталось от него в сети, зашифровано: открыть это может только его ключ.';
   }
-
-  @override
-  String get deleteVaultRefusedBody =>
-      'Хранилище удалено с этого устройства. То, что осталось от него в сети, зашифровано: открыть это может только его ключ.';
 
   @override
   String get emailSettings => 'Почта';

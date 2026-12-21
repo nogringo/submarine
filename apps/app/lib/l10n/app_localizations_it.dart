@@ -1516,7 +1516,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get deleteVaultDescription =>
-      'Cancella la cassaforte online e da questo dispositivo.';
+      'Rimuove la cassaforte da questo dispositivo e chiede ai suoi relay di cancellarla.';
 
   @override
   String deleteVaultTitle(String name) {
@@ -1525,7 +1525,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get deleteVaultBody =>
-      'I suoi elementi verranno cancellati online e da questo dispositivo. Gli altri dispositivi su cui è aperta ne conservano una copia. Questa azione non può essere annullata.';
+      'La cassaforte verrà rimossa da questo dispositivo e ai suoi relay verrà chiesto di cancellarne gli elementi. Gli altri dispositivi su cui è aperta ne conservano una copia. Questa azione non può essere annullata.';
 
   @override
   String deleteVaultMailboxes(int count) {
@@ -1543,8 +1543,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'I loro messaggi verranno cancellati.',
-      one: 'I suoi messaggi verranno cancellati.',
+      other: 'Ai loro relay verrà chiesto di cancellarne i messaggi.',
+      one: 'Ai suoi relay verrà chiesto di cancellarne i messaggi.',
     );
     return '$_temp0';
   }
@@ -1558,19 +1558,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get deleteVaultFailed => 'Impossibile eliminare la cassaforte.';
 
   @override
-  String deleteVaultRefusedTitle(int count) {
+  String get deleteVaultRefusedTitle => 'Cassaforte eliminata';
+
+  @override
+  String deleteVaultRefusedBody(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count relay hanno rifiutato l\'eliminazione',
-      one: '1 relay ha rifiutato l\'eliminazione',
+      other: 'Ai suoi relay è stato chiesto di cancellarla, e quelli qui sotto hanno rifiutato.',
+      one: 'Ai suoi relay è stato chiesto di cancellarla, e quello qui sotto ha rifiutato.',
     );
-    return '$_temp0';
+    return 'La cassaforte è stata rimossa da questo dispositivo. $_temp0 Ciò che ne resta online rimane cifrato: solo la sua chiave lo apre.';
   }
-
-  @override
-  String get deleteVaultRefusedBody =>
-      'La cassaforte è stata rimossa da questo dispositivo. Ciò che ne resta online rimane cifrato: solo la sua chiave lo apre.';
 
   @override
   String get emailSettings => 'Email';

@@ -1499,7 +1499,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteVaultDescription =>
-      'Erases the vault online and from this device.';
+      'Removes the vault from this device and asks its relays to erase it.';
 
   @override
   String deleteVaultTitle(String name) {
@@ -1508,7 +1508,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteVaultBody =>
-      'Its items are erased online and from this device. Other devices where it is open keep their copy. This cannot be undone.';
+      'The vault is removed from this device, and its relays are asked to erase its items. Other devices where it is open keep their copy. This cannot be undone.';
 
   @override
   String deleteVaultMailboxes(int count) {
@@ -1526,8 +1526,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Their messages are erased.',
-      one: 'Its messages are erased.',
+      other: 'Their relays are asked to erase their messages.',
+      one: 'Its relays are asked to erase its messages.',
     );
     return '$_temp0';
   }
@@ -1541,19 +1541,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteVaultFailed => 'The vault could not be deleted.';
 
   @override
-  String deleteVaultRefusedTitle(int count) {
+  String get deleteVaultRefusedTitle => 'Vault deleted';
+
+  @override
+  String deleteVaultRefusedBody(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count relays refused the deletion',
-      one: '1 relay refused the deletion',
+      other: 'Its relays were asked to erase it, and those below refused.',
+      one: 'Its relays were asked to erase it, and the one below refused.',
     );
-    return '$_temp0';
+    return 'The vault is removed from this device. $_temp0 What is left of it online stays encrypted: only its key opens it.';
   }
-
-  @override
-  String get deleteVaultRefusedBody =>
-      'The vault is removed from this device. What is left of it online stays encrypted: only its key opens it.';
 
   @override
   String get emailSettings => 'Email';

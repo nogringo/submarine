@@ -1478,7 +1478,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deleteVault => '保管庫を完全に削除';
 
   @override
-  String get deleteVaultDescription => '保管庫をオンラインとこのデバイスから消去します。';
+  String get deleteVaultDescription => '保管庫をこのデバイスから削除し、リレーに消去を依頼します。';
 
   @override
   String deleteVaultTitle(String name) {
@@ -1487,7 +1487,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get deleteVaultBody =>
-      'アイテムはオンラインとこのデバイスから消去されます。保管庫を開いているほかのデバイスには、そのコピーが残ります。この操作は元に戻せません。';
+      '保管庫はこのデバイスから削除され、リレーにアイテムの消去が依頼されます。保管庫を開いているほかのデバイスには、そのコピーが残ります。この操作は元に戻せません。';
 
   @override
   String deleteVaultMailboxes(int count) {
@@ -1505,7 +1505,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'メッセージは消去されます。',
+      other: 'リレーにメッセージの消去が依頼されます。',
     );
     return '$_temp0';
   }
@@ -1519,19 +1519,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deleteVaultFailed => '保管庫を完全に削除できませんでした。';
 
   @override
-  String deleteVaultRefusedTitle(int count) {
+  String get deleteVaultRefusedTitle => '保管庫を完全に削除しました';
+
+  @override
+  String deleteVaultRefusedBody(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 件のリレーが削除を拒否しました',
-      one: '1 件のリレーが削除を拒否しました',
+      other: 'リレーに消去を依頼しましたが、以下のリレーに拒否されました。',
     );
-    return '$_temp0';
+    return '保管庫はこのデバイスから削除されました。$_temp0オンラインに残っているデータは暗号化されたままで、保管庫の鍵でしか開けません。';
   }
-
-  @override
-  String get deleteVaultRefusedBody =>
-      '保管庫はこのデバイスから削除されました。オンラインに残っているデータは暗号化されたままで、保管庫の鍵でしか開けません。';
 
   @override
   String get emailSettings => 'メール';

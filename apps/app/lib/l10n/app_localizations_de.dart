@@ -1508,7 +1508,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get deleteVaultDescription =>
-      'Löscht den Tresor online und von diesem Gerät.';
+      'Entfernt den Tresor von diesem Gerät und bittet seine Relays, ihn zu löschen.';
 
   @override
   String deleteVaultTitle(String name) {
@@ -1517,7 +1517,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get deleteVaultBody =>
-      'Seine Einträge werden online und auf diesem Gerät gelöscht. Andere Geräte, auf denen er geöffnet ist, behalten ihre Kopie. Das lässt sich nicht rückgängig machen.';
+      'Der Tresor wird von diesem Gerät entfernt, und seine Relays werden gebeten, seine Einträge zu löschen. Andere Geräte, auf denen er geöffnet ist, behalten ihre Kopie. Das lässt sich nicht rückgängig machen.';
 
   @override
   String deleteVaultMailboxes(int count) {
@@ -1535,7 +1535,7 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Ihre Nachrichten werden gelöscht.',
+      other: 'Ihre Relays werden gebeten, ihre Nachrichten zu löschen.',
     );
     return '$_temp0';
   }
@@ -1549,19 +1549,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get deleteVaultFailed => 'Der Tresor konnte nicht gelöscht werden.';
 
   @override
-  String deleteVaultRefusedTitle(int count) {
+  String get deleteVaultRefusedTitle => 'Tresor gelöscht';
+
+  @override
+  String deleteVaultRefusedBody(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Relays haben das Löschen abgelehnt',
-      one: '1 Relay hat das Löschen abgelehnt',
+      other: 'Seine Relays wurden gebeten, ihn zu löschen, und die unten aufgeführten haben abgelehnt.',
+      one: 'Seine Relays wurden gebeten, ihn zu löschen, und das unten aufgeführte hat abgelehnt.',
     );
-    return '$_temp0';
+    return 'Der Tresor ist von diesem Gerät entfernt. $_temp0 Was davon online übrig ist, bleibt verschlüsselt: Nur sein Schlüssel öffnet es.';
   }
-
-  @override
-  String get deleteVaultRefusedBody =>
-      'Der Tresor ist von diesem Gerät entfernt. Was davon online übrig ist, bleibt verschlüsselt: Nur sein Schlüssel öffnet es.';
 
   @override
   String get emailSettings => 'E-Mail';

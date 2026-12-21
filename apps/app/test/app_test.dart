@@ -3192,11 +3192,12 @@ void main() {
     await tapUntil(
       tester,
       find.widgetWithText(FilledButton, 'Delete'),
-      () => find.text('1 relay refused the deletion').evaluate().isNotEmpty,
+      () => find.text('Vault deleted').evaluate().isNotEmpty,
     );
 
     expect(find.byTooltip('Personal'), findsNothing);
     expect(inDialog(refusing.url), findsOneWidget);
+    expect(find.textContaining('the one below refused'), findsOneWidget);
     expect(inDialog('blocked: kind 62 not allowed'), findsOneWidget);
     expect(inDialog(erasing.url), findsNothing);
     await tester.tap(inDialog('Close'));

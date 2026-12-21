@@ -1464,7 +1464,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deleteVault => '删除密码库';
 
   @override
-  String get deleteVaultDescription => '从线上和此设备清除此密码库。';
+  String get deleteVaultDescription => '从此设备移除此密码库，并请求相关中继将其清除。';
 
   @override
   String deleteVaultTitle(String name) {
@@ -1472,7 +1472,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get deleteVaultBody => '其中的项目将从线上和此设备清除。打开了此密码库的其他设备会保留各自的副本。此操作无法撤销。';
+  String get deleteVaultBody =>
+      '此密码库将从此设备移除，并会请求相关中继清除其中的项目。打开了此密码库的其他设备会保留各自的副本。此操作无法撤销。';
 
   @override
   String deleteVaultMailboxes(int count) {
@@ -1490,7 +1491,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '其中的消息将被清除。',
+      other: '将请求相关中继清除其中的消息。',
     );
     return '$_temp0';
   }
@@ -1504,18 +1505,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deleteVaultFailed => '无法永久删除密码库。';
 
   @override
-  String deleteVaultRefusedTitle(int count) {
+  String get deleteVaultRefusedTitle => '密码库已删除';
+
+  @override
+  String deleteVaultRefusedBody(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 个中继拒绝了删除请求',
-      one: '1 个中继拒绝了删除请求',
+      other: '已请求相关中继将其清除，但以下中继拒绝了请求。',
     );
-    return '$_temp0';
+    return '密码库已从此设备移除。$_temp0线上残留的内容仍处于加密状态：只有它的密钥才能打开。';
   }
-
-  @override
-  String get deleteVaultRefusedBody => '密码库已从此设备移除。线上残留的内容仍处于加密状态：只有它的密钥才能打开。';
 
   @override
   String get emailSettings => '邮件';

@@ -10,7 +10,6 @@ const defaultVaultRelays = [
   'wss://relay.nmail.li',
   'wss://relay.primal.net',
   'wss://relay.nos.social',
-  'wss://relay.coinos.io',
   'wss://relay.ditto.pub',
   'wss://auth.nostr1.com',
   'wss://relay.nostr.com',

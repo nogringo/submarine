@@ -444,7 +444,7 @@ class _AddressTile extends StatelessWidget {
       title: Text(
         addressHost(url),
         style: TextStyle(
-          fontWeight: FontWeight.w500,
+          fontWeight: FontWeight.w600,
           color: removed ? palette.muted : null,
           decoration: removed ? TextDecoration.lineThrough : null,
         ),

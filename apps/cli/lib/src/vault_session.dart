@@ -103,7 +103,11 @@ class VaultSession {
         deleteMailbox(ndk, key, indexers: vault.indexers),
     ]);
     await vault.forget(_engine);
-    final leftOut = {for (final result in results) ...result};
+    final leftOut = {
+      for (final result in results)
+        for (final MapEntry(key: relay, :value) in result.entries)
+          relay: value.reason,
+    };
     if (leftOut.isNotEmpty) {
       throw CliException(_leftOutMessage('Vault deleted,', leftOut));
     }

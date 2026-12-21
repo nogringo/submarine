@@ -3146,6 +3146,112 @@ void main() {
     await close(tester);
   });
 
+  testWidgets('tells the relays that refused to delete a vault', (
+    tester,
+  ) async {
+    setScreen(tester, const Size(1280, 800));
+    final erasing = _EmptyRelay();
+    final refusing = _EmptyRelay()
+      ..refusal = (kind: 62, reason: 'blocked: kind 62 not allowed');
+    await startRelays(tester, [erasing, refusing]);
+    await open(
+      tester,
+      items: [github],
+      withFamily: true,
+      relays: [erasing.url, refusing.url],
+    );
+    await tester.pumpWidget(
+      SubmarineApp(
+        vaults: vaults,
+        lock: lock,
+        appearance: appearance,
+        clipboard: clipboard,
+        screenCapture: screenCapture,
+        mail: mail,
+      ),
+    );
+    await settle(tester);
+    await tester.tap(find.byTooltip('Personal'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Vault settings'));
+    await settle(tester);
+    final delete = find.widgetWithText(OutlinedButton, 'Delete');
+    await tester.ensureVisible(delete);
+    await settle(tester);
+    await tester.tap(delete);
+    await settle(tester);
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.byType(TextField),
+      ),
+      'Personal',
+    );
+    await settle(tester);
+
+    await tapUntil(
+      tester,
+      find.widgetWithText(FilledButton, 'Delete'),
+      () => find.text('1 relay refused the deletion').evaluate().isNotEmpty,
+    );
+
+    expect(find.byTooltip('Personal'), findsNothing);
+    expect(inDialog(refusing.url), findsOneWidget);
+    expect(inDialog('blocked: kind 62 not allowed'), findsOneWidget);
+    expect(inDialog(erasing.url), findsNothing);
+    await tester.tap(inDialog('Close'));
+    await settle(tester);
+    expect(find.byType(Dialog), findsNothing);
+    expect(find.text('All vaults'), findsWidgets);
+    await close(tester);
+  });
+
+  testWidgets('sends the lists of an address saved offline once restarted', (
+    tester,
+  ) async {
+    final relay = _EmptyRelay();
+    const factory = Bip340EventSignerFactory();
+    final mailbox = generateMailbox('uid.ovh', signerFactory: factory);
+    final shop = Cipher(
+      type: CipherType.login,
+      name: 'Shop',
+      login: Login(username: mailbox.address),
+      fields: [
+        Field(name: 'Mailbox key', value: mailbox.key, type: FieldType.hidden),
+      ],
+    );
+    await startRelays(tester, [relay]);
+    relay.silent = true;
+    await open(tester, items: [shop]);
+    await tester.runAsync(
+      () => publishMailboxLists(
+        ndk,
+        mailbox.key,
+        relays: [relay.url],
+        inboxRelays: [relay.url],
+        blossomServers: const [],
+        indexers: const [],
+      ),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    expect(relay.received, isEmpty);
+
+    relay.silent = false;
+    await restart(tester);
+
+    await tester.runAsync(() async {
+      while (relay.received.length < 3) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+    });
+    expect([
+      for (final event in relay.received) event['kind'],
+    ], unorderedEquals([10002, 10050, 10063]));
+    await close(tester);
+  });
+
   testWidgets('deletes a vault for good in its settings, its addresses too', (
     tester,
   ) async {
@@ -5648,6 +5754,12 @@ class _EmptyRelay {
   /// Why it ends every request with a CLOSED, if it does.
   String? closing;
 
+  /// The kind of event it refuses, and why, if any.
+  ({int kind, String reason})? refusal;
+
+  /// Whether it leaves the events it gets without an answer, as out of reach.
+  var silent = false;
+
   late final HttpServer _server;
   final received = <Map<String, dynamic>>[];
 
@@ -5665,9 +5777,19 @@ class _EmptyRelay {
                 null => ['EOSE', id],
               }),
             );
-          case ['EVENT', final Map<String, dynamic> event]:
+          case ['EVENT', final Map<String, dynamic> event] when !silent:
             received.add(event);
-            socket.add(jsonEncode(['OK', event['id'], true, '']));
+            socket.add(
+              jsonEncode(switch (refusal) {
+                (:final kind, :final reason) when kind == event['kind'] => [
+                  'OK',
+                  event['id'],
+                  false,
+                  reason,
+                ],
+                _ => ['OK', event['id'], true, ''],
+              }),
+            );
         }
       });
     });

@@ -1541,6 +1541,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteVaultFailed => 'The vault could not be deleted.';
 
   @override
+  String deleteVaultRefusedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count relays refused the deletion',
+      one: '1 relay refused the deletion',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteVaultRefusedBody =>
+      'The vault is removed from this device. What is left of it online stays encrypted: only its key opens it.';
+
+  @override
   String get emailSettings => 'Email';
 
   @override

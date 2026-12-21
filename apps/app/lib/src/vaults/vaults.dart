@@ -220,23 +220,35 @@ class Vaults extends ChangeNotifier {
 
   /// Deletes [vault] for good on its relays, then removes it from this device.
   /// Other devices keep their copy. [withMailboxes] deletes the mailboxes of
-  /// its items too, see [mailboxKeysOf].
-  Future<void> delete(
+  /// its items too, see [mailboxKeysOf]. Returns the relays that refused, with
+  /// why.
+  Future<Map<String, String>> delete(
     VaultController vault, {
     bool withMailboxes = false,
   }) async {
     final keys = withMailboxes ? mailboxKeysOf(vault) : const <String>{};
-    await vault.vault.delete();
-    await Future.wait(keys.map(_deleteMailbox));
+    final leftOut = [
+      await vault.vault.delete(),
+      ...await Future.wait(keys.map(_deleteMailbox)),
+    ];
     await remove(vault);
+    return {
+      for (final relays in leftOut)
+        for (final MapEntry(key: relay, :value) in relays.entries)
+          if (value.refused) relay: value.reason,
+    };
   }
 
-  Future<void> _deleteMailbox(String key) async {
+  Future<Map<String, LeftOutRelay>> _deleteMailbox(String key) async {
     final signer = ndk.config.eventSignerFactory.create(
       privateKey: Nip19.decode(key),
     );
     try {
-      await Mailbox(ndk: ndk, signer: signer, indexers: indexers).deleteAll();
+      return await Mailbox(
+        ndk: ndk,
+        signer: signer,
+        indexers: indexers,
+      ).deleteAll();
     } finally {
       await signer.dispose();
     }

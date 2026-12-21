@@ -470,9 +470,10 @@ class Vault {
   /// [indexers] get an empty relay list.
   ///
   /// Returns once the relays answered, with those that did not accept and why.
+  /// ndk keeps sending the request to those out of reach, after a restart too.
   /// Then [forget] the vault on this device. Other devices keep what their
   /// cache holds.
-  Future<Map<String, String>> delete() async => requestToVanish(
+  Future<Map<String, LeftOutRelay>> delete() async => requestToVanish(
     ndk,
     signer,
     relays: {...relays, ...await currentRelays()},

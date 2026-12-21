@@ -422,6 +422,8 @@
   "deleteVaultMailboxesDescription": "{count, plural, other{Ihre Nachrichten werden gelöscht.}}",
   "deleteVaultNameLabel": "Gib zum Bestätigen \"{name}\" ein",
   "deleteVaultFailed": "Der Tresor konnte nicht gelöscht werden.",
+  "deleteVaultRefusedTitle": "{count, plural, =1{1 Relay hat das Löschen abgelehnt} other{{count} Relays haben das Löschen abgelehnt}}",
+  "deleteVaultRefusedBody": "Der Tresor ist von diesem Gerät entfernt. Was davon online übrig ist, bleibt verschlüsselt: Nur sein Schlüssel öffnet es.",
   "emailSettings": "E-Mail",
   "mailBridge": "E-Mail-Bridge",
   "mailBridgeDescription": "Neue E-Mail-Adressen enden auf @{domain}",

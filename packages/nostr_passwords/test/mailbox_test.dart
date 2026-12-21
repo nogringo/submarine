@@ -235,6 +235,132 @@ void main() {
     });
   });
 
+  group('pushMailboxes', () {
+    late CacheManager cache;
+    late MockRelay relay;
+    late ({String key, String address}) mailbox;
+    late EventSigner key;
+    late Item item;
+
+    setUp(() {
+      cache = MemCacheManager();
+      relay = MockRelay(name: 'mailbox relay', requireAuthForEvents: true);
+      mailbox = generateMailbox('uid.ovh', signerFactory: signerFactory);
+      key = signerFactory.create(privateKey: Nip19.decode(mailbox.key));
+      item = Item([
+        Envelope(
+          id: 'shop',
+          type: 'item',
+          rev: 'shop',
+          parents: const [],
+          modifiedAt: DateTime.now().toUtc(),
+          data: Cipher(
+            type: CipherType.login,
+            name: 'Shop',
+            login: Login(username: mailbox.address),
+            fields: [
+              Field(
+                name: 'Mailbox key',
+                value: mailbox.key,
+                type: FieldType.hidden,
+              ),
+            ],
+          ).toJson(),
+        ),
+      ]);
+    });
+
+    /// ndk as each start of the app makes it, on the same cache.
+    Ndk start() => Ndk(
+      NdkConfig(
+        eventVerifier: Bip340EventVerifier(),
+        cache: cache,
+        bootstrapRelays: [],
+      ),
+    );
+
+    Future<void> publishLists(Ndk ndk) => publishMailboxLists(
+      ndk,
+      mailbox.key,
+      relays: [relay.url],
+      inboxRelays: [relay.url],
+      blossomServers: const [],
+      indexers: const [],
+    );
+
+    /// Starts the app again after [offline], its relay now within reach.
+    Future<Ndk> restartAfter(Future<void> Function(Ndk ndk) offline) async {
+      final before = start();
+      await offline(before);
+      await before.destroy();
+      await relay.startServer();
+      addTearDown(relay.stopServer);
+      final ndk = start();
+      addTearDown(ndk.destroy);
+      return ndk;
+    }
+
+    test('sends what waited for a relay before a restart', () async {
+      final sender = signerFactory.createWithNewKeyPair();
+      final wrap = await _giftWrap(
+        Nip01Event(
+          pubKey: sender.getPublicKey(),
+          kind: 14,
+          tags: const [],
+          content: 'Hello',
+        ),
+        sender,
+        key,
+      );
+      await cache.saveEvent(wrap);
+      final ndk = await restartAfter((ndk) async {
+        await publishLists(ndk);
+        final inbox = Mailbox(ndk: ndk, signer: key);
+        await inbox.delete((await inbox.messages()).single);
+      });
+
+      await pushMailboxes(ndk, [item]);
+
+      final received = relay.matchingEvents(
+        Filter(authors: [key.getPublicKey()]),
+      );
+      expect([
+        for (final event in received) event.kind,
+      ], unorderedEquals([10002, 10050, 10063, 5]));
+      expect(received.singleWhere((event) => event.kind == 5).getTags('e'), [
+        wrap.id,
+      ]);
+      expect(await ndk.broadcast.loadPendingDeliveries(), isEmpty);
+    });
+
+    test('leaves out a list a newer one replaced', () async {
+      final ndk = await restartAfter(publishLists);
+      final newer = await signRelayList(
+        const RelayList(),
+        key,
+        createdAt: _now + 10,
+      );
+      await cache.saveEvent(newer);
+
+      await pushMailboxes(ndk, [item]);
+
+      expect([
+        for (final event in relay.matchingEvents(
+          Filter(authors: [key.getPublicKey()]),
+        ))
+          event.kind,
+      ], unorderedEquals([10050, 10063]));
+    });
+
+    test('leaves out a mailbox no item holds', () async {
+      final ndk = await restartAfter(publishLists);
+
+      await pushMailboxes(ndk, const []);
+
+      expect(relay.receivedEvents, isEmpty);
+    });
+  });
+
   group('Mailbox', () {
     late Ndk ndk;
     late String nsec;

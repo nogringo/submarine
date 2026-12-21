@@ -90,7 +90,8 @@ String? _npubOf(String key, LocalEventSignerFactory signerFactory) {
 /// bridge finds the first on the indexers, then the others.
 ///
 /// Local first, as a vault: done once the lists are saved in the ndk cache,
-/// which then sends them in the background.
+/// which then sends them in the background. [pushMailboxes] sends them again
+/// to the relays out of reach.
 Future<void> publishMailboxLists(
   Ndk ndk,
   String key, {
@@ -122,11 +123,7 @@ Future<void> publishMailboxLists(
     ServerList(public: blossomServers),
     signer,
   );
-  final account = Account(
-    type: AccountType.privateKey,
-    pubkey: signer.getPublicKey(),
-    signer: signer,
-  );
+  final account = _accountOf(signer);
   for (final (event, to) in [
     (relayList, {...relays, ...indexers}),
     (inboxList, relays),
@@ -146,8 +143,66 @@ Future<void> publishMailboxLists(
   }
 }
 
+/// Sends again what the mailboxes of [items] published or deleted and a relay
+/// did not accept yet. Returns once the relays answered.
+///
+/// To call at each start, once the items are read: ndk no longer has the keys
+/// of the mailboxes then, and holds back what it was sending for them.
+Future<void> pushMailboxes(Ndk ndk, Iterable<Item> items) async {
+  final unsent = <(Nip01Event, List<String>)>[];
+  for (final EventDeliverySnapshot(:event, :relayTargets)
+      in await ndk.broadcast.loadPendingDeliveries()) {
+    // The changes of the vaults, which ndk has the keys of.
+    if (event == null ||
+        event.kind == GiftWrap.kGiftWrapEventkind ||
+        ndk.accounts.accounts.containsKey(event.pubKey)) {
+      continue;
+    }
+    final relays = [
+      for (final RelayDeliveryTarget(:relayUrl, :state) in relayTargets)
+        if (state != RelayDeliveryState.acked &&
+            state != RelayDeliveryState.permanentFailure)
+          relayUrl,
+    ];
+    if (relays.isEmpty || await _isReplaced(ndk, event)) continue;
+    unsent.add((event, relays));
+  }
+  if (unsent.isEmpty) return;
+  final signerFactory = ndk.config.eventSignerFactory;
+  final signers = [
+    for (final key in mailboxKeysOf(items, signerFactory: signerFactory))
+      signerFactory.create(privateKey: Nip19.decode(key)),
+  ];
+  final accounts = {
+    for (final signer in signers) signer.getPublicKey(): _accountOf(signer),
+  };
+  await Future.wait([
+    for (final (event, relays) in unsent)
+      if (accounts[event.pubKey] case final account?)
+        ndk.broadcast
+            .broadcast(
+              nostrEvent: event,
+              specificRelays: relays,
+              saveToCache: false,
+              auth: AuthPolicy.allow(account),
+            )
+            .broadcastDoneFuture,
+  ]);
+}
+
+/// Whether [event] is a list a newer one replaced.
+Future<bool> _isReplaced(Ndk ndk, Nip01Event event) async {
+  if (!_listKinds.contains(event.kind)) return false;
+  final newest = await ndk.config.cache.loadEvents(
+    pubKeys: [event.pubKey],
+    kinds: [event.kind],
+    limit: 1,
+  );
+  return newest.firstOrNull?.id != event.id;
+}
+
 /// Deletes the mailbox of [key], an nsec, for good, see [Mailbox.deleteAll].
-Future<Map<String, String>> deleteMailbox(
+Future<Map<String, LeftOutRelay>> deleteMailbox(
   Ndk ndk,
   String key, {
   List<String> indexers = defaultIndexerRelays,
@@ -166,8 +221,15 @@ Future<Map<String, String>> deleteMailbox(
   }
 }
 
+Account _accountOf(EventSigner signer) => Account(
+  type: AccountType.privateKey,
+  pubkey: signer.getPublicKey(),
+  signer: signer,
+);
+
 const _inboxRelaysKind = 10050;
 const _blossomServersKind = 10063;
+const _listKinds = [Nip65.kKind, _inboxRelaysKind, _blossomServersKind];
 const _emailKind = 1301;
 const _privateMessageKind = 14;
 
@@ -357,7 +419,7 @@ class Mailbox {
   /// Deletes [message]: asks [relays] to delete its gift wrap, which the
   /// mailbox key may do although a random key signed it (NIP-59), and drops it
   /// from the ndk cache. The request waits in ndk's pending deliveries for the
-  /// relays that do not answer yet.
+  /// relays that do not answer yet, and for [pushMailboxes] after a restart.
   Future<void> delete(MailMessage message) async {
     final request = await signer.sign(
       Nip01Event(
@@ -392,7 +454,7 @@ class Mailbox {
   ///
   /// Drops its messages from the ndk cache, and returns once the relays
   /// answered, with those that did not accept and why.
-  Future<Map<String, String>> deleteAll() async {
+  Future<Map<String, LeftOutRelay>> deleteAll() async {
     final leftOut = await requestToVanish(
       ndk,
       signer,
@@ -422,11 +484,7 @@ class Mailbox {
   Filter get _deletions =>
       Filter(kinds: [Deletion.kKind], authors: [signer.getPublicKey()]);
 
-  Account get _account => Account(
-    type: AccountType.privateKey,
-    pubkey: signer.getPublicKey(),
-    signer: signer,
-  );
+  Account get _account => _accountOf(signer);
 
   Future<void> _query(
     Filter filter,

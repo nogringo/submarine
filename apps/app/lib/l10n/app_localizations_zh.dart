@@ -1504,6 +1504,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deleteVaultFailed => '无法永久删除密码库。';
 
   @override
+  String deleteVaultRefusedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个中继拒绝了删除请求',
+      one: '1 个中继拒绝了删除请求',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteVaultRefusedBody => '密码库已从此设备移除。线上残留的内容仍处于加密状态：只有它的密钥才能打开。';
+
+  @override
   String get emailSettings => '邮件';
 
   @override

@@ -707,8 +707,9 @@ class _DeleteTileState extends State<_DeleteTile> {
       _deleting = true;
       _error = null;
     });
+    var refused = const <String, String>{};
     try {
-      await vaults.delete(widget.vault, withMailboxes: withMailboxes);
+      refused = await vaults.delete(widget.vault, withMailboxes: withMailboxes);
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -719,6 +720,15 @@ class _DeleteTileState extends State<_DeleteTile> {
       }
     }
     router.go(vaultPath(allVaultsId));
+    if (refused.isEmpty) return;
+    // A dialog opened over these settings would leave with them.
+    await WidgetsBinding.instance.endOfFrame;
+    final navigator = router.routerDelegate.navigatorKey.currentContext;
+    if (navigator == null || !navigator.mounted) return;
+    await showDialog<void>(
+      context: navigator,
+      builder: (context) => _DeletionRefusedDialog(relays: refused),
+    );
   }
 
   @override
@@ -830,6 +840,53 @@ class _DeleteVaultDialogState extends State<_DeleteVaultDialog> {
             foregroundColor: colors.onError,
           ),
           child: Text(l10n.delete),
+        ),
+      ],
+    );
+  }
+}
+
+/// Tells the [relays] that refused to delete a vault, each with why.
+class _DeletionRefusedDialog extends StatelessWidget {
+  const _DeletionRefusedDialog({required this.relays});
+
+  final Map<String, String> relays;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final palette = context.palette;
+    return AlertDialog(
+      // 440 inside, as the other dialogs.
+      constraints: const BoxConstraints(minWidth: 280, maxWidth: 488),
+      title: Text(l10n.deleteVaultRefusedTitle(relays.length)),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            Text(l10n.deleteVaultRefusedBody),
+            for (final MapEntry(key: url, value: reason) in relays.entries)
+              MergeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      addressHost(url),
+                      style: const TextStyle(fontWeight: FontWeight.w500),
+                    ),
+                    Text(reason, style: TextStyle(color: palette.muted)),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.close),
         ),
       ],
     );

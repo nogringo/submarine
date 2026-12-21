@@ -422,6 +422,8 @@
   "deleteVaultMailboxesDescription": "{count, plural, =1{Sen viestit poistetaan.} other{Niiden viestit poistetaan.}}",
   "deleteVaultNameLabel": "Vahvista kirjoittamalla \"{name}\"",
   "deleteVaultFailed": "Holvia ei voitu poistaa pysyvästi.",
+  "deleteVaultRefusedTitle": "{count, plural, =1{1 rele hylkäsi poiston} other{{count} relettä hylkäsi poiston}}",
+  "deleteVaultRefusedBody": "Holvi on poistettu tältä laitteelta. Se, mitä siitä on jäljellä verkossa, pysyy salattuna: vain sen avain avaa sen.",
   "emailSettings": "Sähköposti",
   "mailBridge": "Sähköpostisilta",
   "mailBridgeDescription": "Uudet sähköpostiosoitteet päättyvät @{domain}",

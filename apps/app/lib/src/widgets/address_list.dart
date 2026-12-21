@@ -190,7 +190,7 @@ class _AddressListState extends State<AddressList> {
             child: MouseRegion(
               cursor: editable ? SystemMouseCursors.grab : MouseCursor.defer,
               child: Tooltip(
-                message: moveLabel(_host(url)),
+                message: moveLabel(addressHost(url)),
                 child: Padding(
                   padding: const EdgeInsets.all(8),
                   child: Icon(
@@ -442,7 +442,7 @@ class _AddressTile extends StatelessWidget {
     final problem = this.problem;
     return SettingsTile(
       title: Text(
-        _host(url),
+        addressHost(url),
         style: TextStyle(
           fontWeight: FontWeight.w500,
           color: removed ? palette.muted : null,
@@ -619,4 +619,6 @@ class _AddAddressDialogState extends State<_AddAddressDialog> {
   }
 }
 
-String _host(String url) => url.replaceFirst(RegExp('^(wss|https)://'), '');
+/// [url] as a row shows it, without its scheme.
+String addressHost(String url) =>
+    url.replaceFirst(RegExp('^(wss|https)://'), '');

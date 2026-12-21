@@ -438,12 +438,69 @@ void main() {
         final leftOut = await offline.delete();
 
         expect(leftOut.keys, ['ws://127.0.0.1:1']);
+        expect(leftOut.values.single.refused, isFalse);
         expect([
           for (final delivery in await ndk.broadcast.loadPendingDeliveries())
             ?delivery.event?.kind,
         ], containsAll([1059, 62]));
       },
     );
+
+    test('tells the relays that refused, and why', () async {
+      relay
+        ..rejectFirstEventPublishes = 1
+        ..rejectEventMessage = 'blocked: kind 62 not allowed';
+
+      expect(await vault.delete(), {
+        relay.url: (reason: 'blocked: kind 62 not allowed', refused: true),
+      });
+    });
+
+    test('reaches a relay back after a restart, the vault forgotten', () async {
+      final cache = MemCacheManager();
+      Ndk start() => Ndk(
+        NdkConfig(
+          eventVerifier: Bip340EventVerifier(),
+          cache: cache,
+          bootstrapRelays: [],
+          pendingDeliveryRetryInterval: const Duration(milliseconds: 500),
+        ),
+      );
+      final late = MockRelay(name: 'late relay');
+      final before = start();
+      final engine = SyncEngine(
+        before,
+        store: SembastSyncStore(
+          await newDatabaseFactoryMemory().openDatabase('sync'),
+        ),
+      );
+      final offline = Vault(
+        ndk: before,
+        signer: signer,
+        relays: [late.url],
+        indexers: const [],
+      );
+      await offline.createItem(boulanger);
+      expect((await offline.delete()).keys, [late.url]);
+      await offline.forget(engine);
+      await engine.dispose();
+      await before.destroy();
+      // Due at once, rather than after the delay ndk leaves between attempts.
+      await cache.saveRelayDeliveryTargets([
+        for (final target in await cache.loadRelayDeliveryTargets())
+          target.copyWith(nextRetryAt: null),
+      ]);
+
+      await late.startServer();
+      addTearDown(late.stopServer);
+      final after = start();
+      addTearDown(after.destroy);
+
+      while ((await after.broadcast.loadPendingDeliveries()).isNotEmpty) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      expect([for (final event in late.receivedEvents) event.kind], [62]);
+    });
   });
 
   group('relay list', () {

@@ -14,7 +14,8 @@ import 'vaults.dart';
 
 /// Keeps the vaults of this device synced from their relays from [start] to
 /// [stop]: while the popup is open. Reads and changes their items any time,
-/// and sends the changes no relay accepted yet at each [start] and [syncNow].
+/// and sends the changes no relay accepted yet at each [start] and [syncNow],
+/// those of the mailboxes of the items too.
 class VaultSync {
   VaultSync({
     required this.ndk,
@@ -637,9 +638,13 @@ class _SyncedVault {
     return unsent;
   }
 
+  /// Sends again the changes of the vault and of the mailboxes of its items.
   Future<void> push() async {
     try {
-      await vault.push();
+      await Future.wait([
+        vault.push(),
+        vault.openedItems().then((items) => pushMailboxes(vault.ndk, items)),
+      ]);
     } catch (error, stack) {
       print('Sending the changes of $pubkey failed: $error\n$stack');
     }

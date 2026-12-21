@@ -332,7 +332,7 @@
   },
   "close": "Close",
   "@close": {
-    "description": "Button closing the dialog or sheet listing what the signers wait on the user for."
+    "description": "Button closing a dialog or sheet that only tells something, such as what the signers wait on the user for."
   },
   "sync": "Sync",
   "@sync": {
@@ -1917,6 +1917,19 @@
   "deleteVaultFailed": "The vault could not be deleted.",
   "@deleteVaultFailed": {
     "description": "Error under the row deleting the vault, when the signer refused or this device could not save its vaults."
+  },
+  "deleteVaultRefusedTitle": "{count, plural, =1{1 relay refused the deletion} other{{count} relays refused the deletion}}",
+  "@deleteVaultRefusedTitle": {
+    "description": "Title of the dialog shown once a vault is deleted for good, when relays refused to erase it. Each is listed under it with why, untranslated.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteVaultRefusedBody": "The vault is removed from this device. What is left of it online stays encrypted: only its key opens it.",
+  "@deleteVaultRefusedBody": {
+    "description": "Body of that dialog, above the relays."
   },
   "emailSettings": "Email",
   "@emailSettings": {

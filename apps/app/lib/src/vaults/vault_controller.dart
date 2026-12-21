@@ -136,13 +136,14 @@ class VaultController extends ChangeNotifier {
   /// sync from the relays [relaysEditable] waits for.
   bool get serversEditable => relaysEditable;
 
-  /// Sends the unsent changes and fetches what changed on the relays now,
-  /// rather than at the next pass. Asks the signer again for what it did not
-  /// open.
+  /// Sends the unsent changes, those of the mailboxes too, and fetches what
+  /// changed on the relays now, rather than at the next pass. Asks the signer
+  /// again for what it did not open.
   Future<void> sync() => Future.wait([
     unlock(),
     if (_openingHeld) _resumeOpening(),
     vault.push().then((_) => _checkUnsent()),
+    _pushMailboxes(),
     if (_handle case final handle?) handle.then(_engine.refresh),
     fetchRelays(),
   ]);
@@ -393,8 +394,10 @@ class VaultController extends ChangeNotifier {
           unawaited(fetchRelays());
         }
         _lastSync = lastSync;
+        final firstLoad = _opened && !_loaded;
         _loaded = _opened;
         notifyListeners();
+        if (firstLoad) unawaited(_pushMailboxes());
         // The signer opens the private servers too.
         if (!locked && !_openingHeld) {
           unawaited(_open());
@@ -406,6 +409,16 @@ class VaultController extends ChangeNotifier {
       _report(error, stack, 'while reading the vault');
     } finally {
       _reloading = false;
+    }
+  }
+
+  /// Sends again what the mailboxes of [items] could not, as ndk does for the
+  /// vault alone.
+  Future<void> _pushMailboxes() async {
+    try {
+      await pushMailboxes(vault.ndk, _items);
+    } catch (error, stack) {
+      _report(error, stack, 'while sending the changes of the mailboxes of');
     }
   }
 

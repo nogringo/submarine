@@ -422,6 +422,8 @@
   "deleteVaultMailboxesDescription": "{count, plural, =1{Ses messages seront effacés.} other{Leurs messages seront effacés.}}",
   "deleteVaultNameLabel": "Tapez \"{name}\" pour confirmer",
   "deleteVaultFailed": "Le coffre n'a pas pu être supprimé.",
+  "deleteVaultRefusedTitle": "{count, plural, =1{1 relais a refusé la suppression} other{{count} relais ont refusé la suppression}}",
+  "deleteVaultRefusedBody": "Le coffre est supprimé de cet appareil. Ce qu'il en reste en ligne est chiffré : seule sa clé l'ouvre.",
   "emailSettings": "E-mail",
   "mailBridge": "Pont e-mail",
   "mailBridgeDescription": "Les nouvelles adresses e-mail finissent par @{domain}",

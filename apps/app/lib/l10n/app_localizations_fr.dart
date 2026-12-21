@@ -1560,6 +1560,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deleteVaultFailed => 'Le coffre n\'a pas pu être supprimé.';
 
   @override
+  String deleteVaultRefusedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count relais ont refusé la suppression',
+      one: '1 relais a refusé la suppression',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteVaultRefusedBody =>
+      'Le coffre est supprimé de cet appareil. Ce qu\'il en reste en ligne est chiffré : seule sa clé l\'ouvre.';
+
+  @override
   String get emailSettings => 'E-mail';
 
   @override

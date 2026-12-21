@@ -422,6 +422,8 @@
   "deleteVaultMailboxesDescription": "{count, plural, =1{I suoi messaggi verranno cancellati.} other{I loro messaggi verranno cancellati.}}",
   "deleteVaultNameLabel": "Digita \"{name}\" per confermare",
   "deleteVaultFailed": "Impossibile eliminare la cassaforte.",
+  "deleteVaultRefusedTitle": "{count, plural, =1{1 relay ha rifiutato l'eliminazione} other{{count} relay hanno rifiutato l'eliminazione}}",
+  "deleteVaultRefusedBody": "La cassaforte è stata rimossa da questo dispositivo. Ciò che ne resta online rimane cifrato: solo la sua chiave lo apre.",
   "emailSettings": "Email",
   "mailBridge": "Ponte email",
   "mailBridgeDescription": "I nuovi indirizzi email finiscono con @{domain}",

@@ -29,6 +29,7 @@ export 'src/server_list.dart';
 export 'src/totp.dart';
 export 'src/undoable_deletions.dart';
 export 'src/uri_match.dart';
+export 'src/vanish.dart' show LeftOutRelay;
 export 'src/vault.dart';
 export 'src/vault_key.dart';
 export 'src/version_cache.dart';

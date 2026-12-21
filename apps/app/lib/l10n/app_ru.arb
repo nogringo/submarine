@@ -422,6 +422,8 @@
   "deleteVaultMailboxesDescription": "{count, plural, =1{Его сообщения будут стёрты.} other{Их сообщения будут стёрты.}}",
   "deleteVaultNameLabel": "Введите \"{name}\" для подтверждения",
   "deleteVaultFailed": "Не удалось окончательно удалить хранилище.",
+  "deleteVaultRefusedTitle": "{count, plural, one{{count} реле отклонило удаление} few{{count} реле отклонили удаление} many{{count} реле отклонили удаление} other{{count} реле отклонили удаление}}",
+  "deleteVaultRefusedBody": "Хранилище удалено с этого устройства. То, что осталось от него в сети, зашифровано: открыть это может только его ключ.",
   "emailSettings": "Почта",
   "mailBridge": "Почтовый мост",
   "mailBridgeDescription": "Новые адреса почты заканчиваются на @{domain}",

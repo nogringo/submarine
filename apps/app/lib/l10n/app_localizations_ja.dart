@@ -1519,6 +1519,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deleteVaultFailed => '保管庫を完全に削除できませんでした。';
 
   @override
+  String deleteVaultRefusedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件のリレーが削除を拒否しました',
+      one: '1 件のリレーが削除を拒否しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteVaultRefusedBody =>
+      '保管庫はこのデバイスから削除されました。オンラインに残っているデータは暗号化されたままで、保管庫の鍵でしか開けません。';
+
+  @override
   String get emailSettings => 'メール';
 
   @override

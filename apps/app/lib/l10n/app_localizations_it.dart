@@ -1558,6 +1558,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String get deleteVaultFailed => 'Impossibile eliminare la cassaforte.';
 
   @override
+  String deleteVaultRefusedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count relay hanno rifiutato l\'eliminazione',
+      one: '1 relay ha rifiutato l\'eliminazione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteVaultRefusedBody =>
+      'La cassaforte è stata rimossa da questo dispositivo. Ciò che ne resta online rimane cifrato: solo la sua chiave lo apre.';
+
+  @override
   String get emailSettings => 'Email';
 
   @override

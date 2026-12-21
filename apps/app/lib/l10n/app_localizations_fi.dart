@@ -1544,6 +1544,21 @@ class AppLocalizationsFi extends AppLocalizations {
   String get deleteVaultFailed => 'Holvia ei voitu poistaa pysyvästi.';
 
   @override
+  String deleteVaultRefusedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count relettä hylkäsi poiston',
+      one: '1 rele hylkäsi poiston',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteVaultRefusedBody =>
+      'Holvi on poistettu tältä laitteelta. Se, mitä siitä on jäljellä verkossa, pysyy salattuna: vain sen avain avaa sen.';
+
+  @override
   String get emailSettings => 'Sähköposti';
 
   @override

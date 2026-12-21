@@ -1554,6 +1554,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get deleteVaultFailed => 'Não foi possível eliminar o cofre.';
 
   @override
+  String deleteVaultRefusedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count relays recusaram a eliminação',
+      one: '1 relay recusou a eliminação',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteVaultRefusedBody =>
+      'O cofre foi removido deste dispositivo. O que resta dele online continua encriptado: só a sua chave o abre.';
+
+  @override
   String get emailSettings => 'E-mail';
 
   @override
@@ -3219,6 +3234,21 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get deleteVaultFailed => 'Não foi possível excluir o cofre.';
+
+  @override
+  String deleteVaultRefusedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count relays recusaram a exclusão',
+      one: '1 relay recusou a exclusão',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteVaultRefusedBody =>
+      'O cofre foi removido deste dispositivo. O que resta dele online continua criptografado: só a chave dele abre.';
 
   @override
   String get emailSettings => 'E-mail';

@@ -551,7 +551,7 @@ abstract class AppLocalizations {
   /// **'Cancel all'**
   String get cancelAll;
 
-  /// Button closing the dialog or sheet listing what the signers wait on the user for.
+  /// Button closing a dialog or sheet that only tells something, such as what the signers wait on the user for.
   ///
   /// In en, this message translates to:
   /// **'Close'**
@@ -2644,6 +2644,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The vault could not be deleted.'**
   String get deleteVaultFailed;
+
+  /// Title of the dialog shown once a vault is deleted for good, when relays refused to erase it. Each is listed under it with why, untranslated.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 relay refused the deletion} other{{count} relays refused the deletion}}'**
+  String deleteVaultRefusedTitle(int count);
+
+  /// Body of that dialog, above the relays.
+  ///
+  /// In en, this message translates to:
+  /// **'The vault is removed from this device. What is left of it online stays encrypted: only its key opens it.'**
+  String get deleteVaultRefusedBody;
 
   /// Section of the settings about the email addresses the app gives items.
   ///

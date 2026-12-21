@@ -422,6 +422,8 @@
   "deleteVaultMailboxesDescription": "{count, plural, other{Sus mensajes se borrarán.}}",
   "deleteVaultNameLabel": "Escribe \"{name}\" para confirmar",
   "deleteVaultFailed": "No se pudo eliminar la caja fuerte.",
+  "deleteVaultRefusedTitle": "{count, plural, =1{1 relay rechazó la eliminación} other{{count} relays rechazaron la eliminación}}",
+  "deleteVaultRefusedBody": "La caja fuerte ya no está en este dispositivo. Lo que queda de ella en línea sigue cifrado: solo su clave lo abre.",
   "emailSettings": "Correo electrónico",
   "mailBridge": "Puente de correo",
   "mailBridgeDescription": "Las nuevas direcciones de correo terminan en @{domain}",

@@ -226,6 +226,8 @@ Future<void> main() async {
     );
     print('$address receives emails');
   }
+  // At each start, what the relays out of reach before it did not get.
+  await pushMailboxes(ndk, await vault.items());
   // Its emails and private messages, opened with the key the item holds.
   final inbox = Mailbox(
     ndk: ndk,
@@ -323,7 +325,10 @@ Future<void> main() async {
     await deleteMailbox(ndk, key);
   }
   final leftOut = await vault.delete();
-  print('Relays that did not accept: ${leftOut.keys.join(', ')}');
+  for (final MapEntry(key: relay, value: (:reason, :refused))
+      in leftOut.entries) {
+    print('$relay ${refused ? 'refused' : 'is asked again later'}: $reason');
+  }
   await vault.forget(engine);
   await engine.dispose();
   await ndk.destroy();

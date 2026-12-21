@@ -422,6 +422,8 @@
   "deleteVaultMailboxesDescription": "{count, plural, other{As suas mensagens serão apagadas.}}",
   "deleteVaultNameLabel": "Escreva \"{name}\" para confirmar",
   "deleteVaultFailed": "Não foi possível eliminar o cofre.",
+  "deleteVaultRefusedTitle": "{count, plural, =1{1 relay recusou a eliminação} other{{count} relays recusaram a eliminação}}",
+  "deleteVaultRefusedBody": "O cofre foi removido deste dispositivo. O que resta dele online continua encriptado: só a sua chave o abre.",
   "emailSettings": "E-mail",
   "mailBridge": "Ponte de e-mail",
   "mailBridgeDescription": "Os novos endereços de e-mail terminam em @{domain}",

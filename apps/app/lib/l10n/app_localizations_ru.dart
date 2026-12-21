@@ -1585,6 +1585,23 @@ class AppLocalizationsRu extends AppLocalizations {
   String get deleteVaultFailed => 'Не удалось окончательно удалить хранилище.';
 
   @override
+  String deleteVaultRefusedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count реле отклонили удаление',
+      many: '$count реле отклонили удаление',
+      few: '$count реле отклонили удаление',
+      one: '$count реле отклонило удаление',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteVaultRefusedBody =>
+      'Хранилище удалено с этого устройства. То, что осталось от него в сети, зашифровано: открыть это может только его ключ.';
+
+  @override
   String get emailSettings => 'Почта';
 
   @override

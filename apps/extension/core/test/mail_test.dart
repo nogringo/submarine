@@ -180,6 +180,23 @@ void main() {
       expect(listsSent(), hasLength(3));
     });
 
+    test('sends the lists of a mailbox saved offline once the popup opens '
+        'again', () async {
+      await sync.stop();
+      await addressRelay.stopServer();
+      await sync.createItem(pubkey: pubkey, cipher: withMailbox('Shop'));
+      // For the connection to fail, rather than reach the relay once started.
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+
+      await addressRelay.startServer();
+      await sync.start();
+
+      await _until(
+        () async => (await ndk.broadcast.loadPendingDeliveries()).isEmpty,
+      );
+      expect(listsSent(), hasLength(3));
+    });
+
     group('once its lists are published', () {
       late Ndk sender;
       late EventSigner senderSigner;

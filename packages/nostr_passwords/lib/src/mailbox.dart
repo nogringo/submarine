@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart' show sha256;
 import 'package:cryptography/cryptography.dart' as cryptography;
 import 'package:enough_mail_plus/mime.dart' show MimeMessage;
+import 'package:http/http.dart' as http;
 import 'package:ndk/domain_layer/entities/nip_65.dart';
 import 'package:ndk/ndk.dart';
 import 'package:ndk/shared/helpers/relay_helper.dart';
@@ -170,6 +171,11 @@ const _blossomServersKind = 10063;
 const _emailKind = 1301;
 const _privateMessageKind = 14;
 
+/// Bounds what a sender can have a device hold in memory.
+const _maxLargeEmailSize = 50 << 20;
+
+final _sha256Hex = RegExp(r'^[0-9a-f]{64}$');
+
 /// The inbox of a mailbox: the emails (nostr-mail, kind 1301) and the private
 /// messages (NIP-17, kind 14) gift wrapped to the key of [signer], on the
 /// relays of its NIP-65 and `kind:10050` lists.
@@ -191,7 +197,7 @@ class Mailbox {
   final List<String> indexers;
 
   /// Where [download] looks for a large email, after the servers the mailbox
-  /// and its sender list.
+  /// lists.
   final List<String> blossomServers;
 
   /// By gift wrap id, null for one that holds no message. Kept in memory only,
@@ -316,31 +322,34 @@ class Mailbox {
 
   /// [email] with its [Email.text], downloaded when it was too large for a
   /// gift wrap (nostr-mail Blossom): from the servers the mailbox lists, where
-  /// the bridge puts it, then those its sender lists, then [blossomServers].
-  /// Nothing is stored.
+  /// its sender puts it, then [blossomServers]. Nothing is stored.
   ///
-  /// Throws an [EmailDownloadException] when no server gives it.
+  /// Never asks a server or a relay its sender lists: anyone can send an email,
+  /// and would learn when it is opened, and from which IP address.
+  ///
+  /// Throws an [EmailDownloadException] when no server gives it, or when it is
+  /// over 50 MiB.
   Future<Email> download(Email email) async {
     final blob = email._blob;
     if (blob == null) return email;
-    final servers = {
-      for (final pubkey in [signer.getPublicKey(), email.pubkey])
-        ...await _blossomServersOf(pubkey),
-      ...blossomServers,
-    };
-    for (final server in servers) {
-      final Uint8List data;
-      try {
-        data = (await ndk.blossom.getBlob(
-          sha256: blob.hash,
-          serverUrls: [server],
-        )).data;
-      } catch (_) {
-        continue;
+    final client = http.Client();
+    try {
+      for (final server in {
+        ...await _listedBlossomServers(),
+        ...blossomServers,
+      }) {
+        final Uint8List? data;
+        try {
+          data = await _downloadBlob(client, server, blob.hash);
+        } catch (_) {
+          continue;
+        }
+        if (data == null) continue;
+        final mime = utf8.decode(await _decryptBlob(data, blob));
+        return Email._parse(email.wrapId, email.pubkey, email.date, mime);
       }
-      if (sha256.convert(data).toString() != blob.hash) continue;
-      final mime = utf8.decode(await _decryptBlob(data, blob));
-      return Email._parse(email.wrapId, email.pubkey, email.date, mime);
+    } finally {
+      client.close();
     }
     throw EmailDownloadException(blob.hash);
   }
@@ -437,9 +446,10 @@ class Mailbox {
         .future;
   }
 
-  /// The Blossom servers [pubkey] lists, found as anyone's: its NIP-65 list on
-  /// [indexers], then its server list on the relays it writes to.
-  Future<List<String>> _blossomServersOf(String pubkey) async {
+  /// The Blossom servers the mailbox lists, found as anyone's: its NIP-65 list
+  /// on [indexers], then its server list on the relays it writes to.
+  Future<List<String>> _listedBlossomServers() async {
+    final pubkey = signer.getPublicKey();
     const auth = AuthPolicy.never();
     await _query(
       Filter(kinds: [Nip65.kKind], authors: [pubkey]),
@@ -543,6 +553,9 @@ final class Email extends MailMessage {
     }
     final key = rumor.getFirstTag('decryption-key');
     final nonce = rumor.getFirstTag('decryption-nonce');
+    if (!_sha256Hex.hasMatch(hash) || key == null || nonce == null) {
+      throw const FormatException('Not the reference of a large email');
+    }
     return Email._(
       wrapId: wrapId,
       pubkey: rumor.pubKey,
@@ -551,9 +564,7 @@ final class Email extends MailMessage {
       subject: rumor.getFirstTag('subject') ?? '',
       text: null,
       mime: null,
-      blob: key == null || nonce == null
-          ? null
-          : (hash: hash, key: key, nonce: nonce),
+      blob: (hash: hash, key: key, nonce: nonce),
     );
   }
 
@@ -621,6 +632,30 @@ class EmailDownloadException implements Exception {
   @override
   String toString() =>
       'EmailDownloadException: no Blossom server gives the email $hash';
+}
+
+/// The blob [hash] of [server], or null when it does not have it, or sends more
+/// than [_maxLargeEmailSize].
+Future<Uint8List?> _downloadBlob(
+  http.Client client,
+  String server,
+  String hash,
+) async {
+  final response = await client.send(
+    http.Request('GET', Uri.parse('$server/$hash')),
+  );
+  if (response.statusCode != 200 ||
+      (response.contentLength ?? 0) > _maxLargeEmailSize) {
+    await response.stream.listen(null).cancel();
+    return null;
+  }
+  final data = BytesBuilder(copy: false);
+  await for (final chunk in response.stream) {
+    if (data.length + chunk.length > _maxLargeEmailSize) return null;
+    data.add(chunk);
+  }
+  final bytes = data.takeBytes();
+  return sha256.convert(bytes).toString() == hash ? bytes : null;
 }
 
 Future<List<int>> _decryptBlob(

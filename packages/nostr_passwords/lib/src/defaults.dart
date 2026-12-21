@@ -52,7 +52,7 @@ const defaultMailboxInboxRelays = [
 
 /// Blossom servers a client gives the `kind:10063` list of a new mailbox by
 /// default, where the bridge puts its large emails, and looks for a large email
-/// on after those the mailbox and its sender list: the defaults of nostr-mail.
+/// on after those the mailbox lists: the defaults of nostr-mail.
 const defaultMailboxBlossomServers = [
   'https://blossom.nmail.li',
   'https://blossom.yakihonne.com',

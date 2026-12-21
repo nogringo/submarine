@@ -567,8 +567,10 @@ void main() {
         expect(await download(), 'Your code is 123456');
       });
 
-      test('its sender lists, on the relays it writes to', () async {
-        final blob = await saveLargeEmail();
+      test('never asks the servers nor the relays its sender lists', () async {
+        await saveLargeEmail();
+        var asked = false;
+        final server = await _startServer((_) async => asked = true);
         await publish([
           await signRelayList(
             RelayList(public: {relay.url: ReadWriteMarker.writeOnly}),
@@ -576,14 +578,65 @@ void main() {
           ),
         ], indexer.url);
         await publish([
-          await signServerList(
-            ServerList(public: [await _startBlobServer(blob)]),
-            sender,
-          ),
+          await signServerList(ServerList(public: [server]), sender),
         ], relay.url);
 
-        expect(await download(), 'Your code is 123456');
+        await expectLater(download(), throwsA(isA<EmailDownloadException>()));
+        expect(asked, isFalse);
+        expect(relay.totalRequestedSubscriptionCount, 0);
       });
+    });
+
+    test('gives up on a server that sends too much', () async {
+      final blob = await saveLargeEmail();
+      final chunk = List.filled(1 << 20, 0);
+      var sent = 0;
+      final endless = await _startServer((response) async {
+        // Null once the client left.
+        while (sent < 1 << 30 && response.connectionInfo != null) {
+          response.add(chunk);
+          await response.flush();
+          sent += chunk.length;
+        }
+      });
+      final announced = await _startServer(
+        (response) async => response.contentLength = 1 << 30,
+      );
+      final mailbox = mailboxOf(
+        ndk,
+        blossomServers: [endless, announced, await _startBlobServer(blob)],
+      );
+
+      final [large as Email] = await mailbox.messages();
+      expect((await mailbox.download(large)).text, 'Your code is 123456');
+      expect(sent, lessThan(1 << 30));
+    });
+
+    test('leaves out an email that does not tell how to download it', () async {
+      final hash = sha256.convert([0]).toString();
+      final secretKey = ['decryption-key', base64Encode(List.filled(32, 0))];
+      final nonce = ['decryption-nonce', base64Encode(List.filled(12, 0))];
+      for (final tags in [
+        [
+          ['x', '../$hash'],
+          secretKey,
+          nonce,
+        ],
+        [
+          ['x', hash],
+          nonce,
+        ],
+        [
+          ['x', hash],
+          secretKey,
+        ],
+      ]) {
+        await ndk.config.cache.saveEvent(
+          await _giftWrap(rumor(1301, '', tags: tags), sender, key),
+        );
+      }
+
+      expect(await mailboxOf(ndk).messages(), isEmpty);
     });
 
     test('tells when no Blossom server has a large email', () async {
@@ -672,13 +725,21 @@ Future<Nip01Event> _giftWrap(
 }
 
 /// A Blossom server that gives [blob] for any hash, and its URL.
-Future<String> _startBlobServer(List<int> blob) async {
+Future<String> _startBlobServer(List<int> blob) =>
+    _startServer((response) async => response.add(blob));
+
+Future<String> _startServer(
+  Future<void> Function(HttpResponse response) respond,
+) async {
   final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-  addTearDown(server.close);
-  server.listen((request) {
-    request.response
-      ..add(blob)
-      ..close();
+  addTearDown(() => server.close(force: true));
+  server.listen((request) async {
+    try {
+      await respond(request.response);
+      await request.response.close();
+    } on IOException {
+      // The client left before the end.
+    }
   });
   return 'http://localhost:${server.port}';
 }

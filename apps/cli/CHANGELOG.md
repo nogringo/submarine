@@ -1,4 +1,4 @@
-## Unreleased
+## 0.3.0
 
 - `delete vault <id>` deletes the vault for good, on every relay (NIP-62), then
   removes it from the cache. `--mailboxes` deletes the email addresses of its

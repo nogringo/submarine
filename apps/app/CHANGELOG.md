@@ -1,3 +1,9 @@
+## 0.3.0
+
+- Security: opening a large email no longer lets its sender know when you read it, nor your IP address.
+- Delete a vault for good from its settings, with its email addresses if you want.
+- On iPhone, iPad and Mac, your vault keys stay out of backups, as on Android. Keep a copy of them: on a new device, only they open your vaults.
+
 ## 0.2.2
 
 - No change in the app. This version fixes the browser extension for Firefox.

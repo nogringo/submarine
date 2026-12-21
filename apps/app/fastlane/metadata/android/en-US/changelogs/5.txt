@@ -1,0 +1,2 @@
+- Security: opening a large email no longer lets its sender know when you read it, nor your IP address.
+- Delete a vault for good from its settings, with its email addresses if you want.

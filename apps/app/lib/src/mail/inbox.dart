@@ -272,18 +272,18 @@ String _shortNpub(String pubkey) {
   return '${npub.substring(0, 12)}...${npub.substring(npub.length - 6)}';
 }
 
-/// The time for today's messages, the date for older ones.
+/// The time for today's messages, the date for older ones, its year only when
+/// it is another one.
 String _formatDate(BuildContext context, DateTime date) {
   final locale = Localizations.localeOf(context).toLanguageTag();
   final local = date.toLocal();
   final now = DateTime.now();
-  final today =
-      local.year == now.year &&
-      local.month == now.month &&
-      local.day == now.day;
-  return (today ? DateFormat.Hm(locale) : DateFormat.yMMMd(locale)).format(
-    local,
-  );
+  final format = DateUtils.isSameDay(local, now)
+      ? DateFormat.Hm(locale)
+      : local.year == now.year
+      ? DateFormat.MMMd(locale)
+      : DateFormat.yMMMd(locale);
+  return format.format(local);
 }
 
 /// In a dialog on wide screens, in a sheet on phones, as the generator.

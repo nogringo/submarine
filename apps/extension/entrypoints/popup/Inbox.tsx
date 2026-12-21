@@ -135,8 +135,11 @@ function shortNpub(pubkey: string) {
   return `${npub.slice(0, 12)}...${npub.slice(-6)}`;
 }
 
-/** The time for today's messages, the date for older ones. */
+/** The time for today's messages, the date for older ones, its year only when it is another one. */
 function formatDate(date: number, intl: IntlShape) {
-  const today = new Date(date).toDateString() === new Date().toDateString();
-  return today ? intl.formatTime(date, timeFormat) : intl.formatDate(date, dayFormat);
+  const day = new Date(date);
+  const now = new Date();
+  if (day.toDateString() === now.toDateString()) return intl.formatTime(date, timeFormat);
+  const thisYear = day.getFullYear() === now.getFullYear();
+  return intl.formatDate(date, thisYear ? { ...dayFormat, year: undefined } : dayFormat);
 }

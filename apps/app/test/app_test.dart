@@ -2292,9 +2292,24 @@ void main() {
         .create(privateKey: Nip19.decode(mailbox.key))
         .getPublicKey();
     final sender = factory.createWithNewKeyPair();
+    final today = DateTime.now();
+    final otherMonth = today.month == 1 ? DateTime.february : DateTime.january;
     await tester.runAsync(() async {
-      final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+      final now = today.millisecondsSinceEpoch ~/ 1000;
       for (final rumor in [
+        for (final (date, text) in [
+          (DateTime(today.year, otherMonth, 15), 'This year'),
+          (DateTime(2020, 11, 22), 'Years ago'),
+        ])
+          Nip01Event(
+            pubKey: sender.getPublicKey(),
+            kind: 14,
+            tags: [
+              ['p', recipient],
+            ],
+            content: text,
+            createdAt: date.millisecondsSinceEpoch ~/ 1000,
+          ),
         Nip01Event(
           pubKey: sender.getPublicKey(),
           kind: 1301,
@@ -2339,6 +2354,8 @@ void main() {
     expect(find.text('Inbox'), findsOneWidget);
     expect(find.text('Example Store'), findsOneWidget);
     expect(find.text('Did it arrive?'), findsOneWidget);
+    expect(find.text(today.month == 1 ? 'Feb 15' : 'Jan 15'), findsOneWidget);
+    expect(find.text('Nov 22, 2020'), findsOneWidget);
 
     await tester.runAsync(
       () async => ndk.config.cache.saveEvent(

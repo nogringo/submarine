@@ -2357,6 +2357,19 @@ void main() {
     expect(find.text(today.month == 1 ? 'Feb 15' : 'Jan 15'), findsOneWidget);
     expect(find.text('Nov 22, 2020'), findsOneWidget);
 
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: tester.getCenter(find.text('Your code')));
+    await settle(tester);
+    final card = find.ancestor(
+      of: find.text('Your code'),
+      matching: find.byType(FieldCard),
+    );
+    expect(
+      find.descendant(of: card, matching: find.byType(Material)),
+      paints..rect(color: Theme.of(tester.element(card)).hoverColor),
+    );
+    await mouse.removePointer();
+
     await tester.runAsync(
       () async => ndk.config.cache.saveEvent(
         await _giftWrap(

@@ -118,13 +118,9 @@ class SettingsTile extends StatelessWidget {
       ),
     );
     if (onTap == null) return tile;
-    // The card's color would hide the ink of the Material below it.
     return Semantics(
       button: true,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(onTap: onTap, child: tile),
-      ),
+      child: InkWell(onTap: onTap, child: tile),
     );
   }
 }

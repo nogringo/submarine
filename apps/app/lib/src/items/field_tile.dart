@@ -29,14 +29,18 @@ class FieldCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: palette.line),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (index, child) in children.indexed) ...[
-            if (index > 0) const Divider(),
-            child,
+      // The card's color would hide the ink of the Material below it.
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (index, child) in children.indexed) ...[
+              if (index > 0) const Divider(),
+              child,
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

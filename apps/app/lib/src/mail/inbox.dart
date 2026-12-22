@@ -221,7 +221,7 @@ class _InboxState extends State<Inbox> {
 }
 
 /// Deleted from its row: with the button that takes the place of its date
-/// under the pointer or the focus, with a swipe on a phone, or from its menu.
+/// under the pointer or the focus, with a swipe of a finger, or from its menu.
 class _MessageRow extends StatefulWidget {
   const _MessageRow({
     super.key,
@@ -262,18 +262,12 @@ class _MessageRowState extends State<_MessageRow> {
     if (mounted && (delete ?? false)) widget.onDelete();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final row = _row(context);
-    final swiped = switch (Theme.of(context).platform) {
-      TargetPlatform.android || TargetPlatform.iOS => true,
-      _ => false,
-    };
-    if (!swiped) return row;
+  Widget _swiped(BuildContext context, Widget child) {
     final colors = Theme.of(context).colorScheme;
     return Dismissible(
       key: ValueKey(widget.message.wrapId),
-      direction: DismissDirection.endToStart,
+      // Under a mouse, a click that moves by a pixel would start a swipe.
+      direction: _hovered ? DismissDirection.none : DismissDirection.endToStart,
       // Its place goes to the button that undoes it.
       resizeDuration: null,
       background: Container(
@@ -283,11 +277,12 @@ class _MessageRowState extends State<_MessageRow> {
         child: Icon(Icons.delete_outline_rounded, color: colors.onError),
       ),
       onDismissed: (_) => widget.onDelete(),
-      child: row,
+      child: child,
     );
   }
 
-  Widget _row(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final palette = context.palette;
     final message = widget.message;
@@ -324,61 +319,65 @@ class _MessageRowState extends State<_MessageRow> {
         onSecondaryTapUp: (details) => _openMenu(details.globalPosition),
         onHover: (hovered) => setState(() => _hovered = hovered),
         onFocusChange: (focused) => setState(() => _focused = focused),
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(16, 12, showsDelete ? 8 : 16, 12),
-          child: ConstrainedBox(
-            // As high as its delete button, shown or not.
-            constraints: const BoxConstraints(minHeight: 40),
-            child: Row(
-              children: [
-                Icon(icon, color: palette.muted),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              sender,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: senderStyle,
-                            ),
-                          ),
-                          if (!showsDelete) ...[
-                            const SizedBox(width: 8),
-                            Text(
-                              date,
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: palette.muted,
+        // Inside the InkWell, which loses its highlight when moved in the tree.
+        child: _swiped(
+          context,
+          Padding(
+            padding: EdgeInsets.fromLTRB(16, 12, showsDelete ? 8 : 16, 12),
+            child: ConstrainedBox(
+              // As high as its delete button, shown or not.
+              constraints: const BoxConstraints(minHeight: 40),
+              child: Row(
+                children: [
+                  Icon(icon, color: palette.muted),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                sender,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: senderStyle,
                               ),
                             ),
+                            if (!showsDelete) ...[
+                              const SizedBox(width: 8),
+                              Text(
+                                date,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: palette.muted,
+                                ),
+                              ),
+                            ],
                           ],
-                        ],
-                      ),
-                      Text(
-                        summary,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 13, color: palette.muted),
-                      ),
-                    ],
-                  ),
-                ),
-                if (showsDelete)
-                  SizedBox.square(
-                    dimension: 40,
-                    child: IconButton(
-                      tooltip: l10n.delete,
-                      onPressed: widget.onDelete,
-                      padding: EdgeInsets.zero,
-                      icon: const Icon(Icons.delete_outline_rounded),
+                        ),
+                        Text(
+                          summary,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 13, color: palette.muted),
+                        ),
+                      ],
                     ),
                   ),
-              ],
+                  if (showsDelete)
+                    SizedBox.square(
+                      dimension: 40,
+                      child: IconButton(
+                        tooltip: l10n.delete,
+                        onPressed: widget.onDelete,
+                        padding: EdgeInsets.zero,
+                        icon: const Icon(Icons.delete_outline_rounded),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

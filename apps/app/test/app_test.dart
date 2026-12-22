@@ -2514,25 +2514,43 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('deletes a message with a swipe, or from its menu, on a phone', (
-    tester,
-  ) async {
-    await openMailbox(tester, ['Newest', 'Oldest'], size: const Size(390, 844));
-    await tester.ensureVisible(find.text('Oldest'));
-    await settle(tester);
+  testWidgets(
+    'deletes a message with a swipe, or from its menu, on a phone',
+    (tester) async {
+      await openMailbox(tester, [
+        'Newest',
+        'Oldest',
+      ], size: const Size(390, 844));
+      await tester.ensureVisible(find.text('Oldest'));
+      await settle(tester);
 
-    await tester.drag(find.text('Newest'), const Offset(-300, 0));
-    await settle(tester);
-    expect(find.text('Newest'), findsNothing);
-    expect(find.text('Message deleted'), findsOneWidget);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: tester.getCenter(find.text('Newest')));
+      await settle(tester);
+      await mouse.down(tester.getCenter(find.text('Newest')));
+      await mouse.moveBy(const Offset(-300, 0));
+      await mouse.up();
+      await mouse.removePointer();
+      await settle(tester);
+      expect(find.text('Message deleted'), findsNothing);
 
-    await tester.longPress(find.text('Oldest'));
-    await settle(tester);
-    await tester.tap(find.text('Delete'));
-    await settle(tester);
-    expect(find.text('Message deleted'), findsNWidgets(2));
-    await close(tester);
-  });
+      await tester.drag(find.text('Newest'), const Offset(-300, 0));
+      await settle(tester);
+      expect(find.text('Newest'), findsNothing);
+      expect(find.text('Message deleted'), findsOneWidget);
+
+      await tester.longPress(find.text('Oldest'));
+      await settle(tester);
+      await tester.tap(find.text('Delete'));
+      await settle(tester);
+      expect(find.text('Message deleted'), findsNWidgets(2));
+      await close(tester);
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.linux,
+    }),
+  );
 
   testWidgets('deletes an open message, at once when the inbox closes', (
     tester,

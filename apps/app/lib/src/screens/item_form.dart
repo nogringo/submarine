@@ -557,6 +557,7 @@ class _FormState extends State<_Form> {
                           controller: _totp,
                           autocorrect: false,
                           enableSuggestions: false,
+                          keyboardType: TextInputType.visiblePassword,
                           textInputAction: TextInputAction.next,
                           style: monoStyle,
                           decoration: InputDecoration(

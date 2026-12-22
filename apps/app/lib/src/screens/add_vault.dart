@@ -442,6 +442,7 @@ class _VaultFormDialogState extends State<_VaultFormDialog> {
         obscureText: _keyHidden,
         autocorrect: false,
         enableSuggestions: false,
+        keyboardType: TextInputType.visiblePassword,
         style: monoStyle,
         textInputAction: TextInputAction.next,
         onChanged: (_) => setState(() {}),
@@ -472,6 +473,7 @@ class _VaultFormDialogState extends State<_VaultFormDialog> {
           obscureText: _passwordHidden,
           autocorrect: false,
           enableSuggestions: false,
+          keyboardType: TextInputType.visiblePassword,
           textInputAction: TextInputAction.next,
           decoration: InputDecoration(
             labelText: l10n.vaultKeyPassword,
